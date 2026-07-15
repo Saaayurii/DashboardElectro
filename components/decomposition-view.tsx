@@ -4,10 +4,18 @@ import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Download } from "lucide-react";
 import {
+  Area,
+  AreaChart,
+  Bar,
+  BarChart,
   CartesianGrid,
+  Cell,
+  ComposedChart,
   Legend,
   Line,
   LineChart as ReLineChart,
+  Pie,
+  PieChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -29,6 +37,16 @@ export function DecompositionView() {
   const locale = useAppStore((state) => state.locale);
   const t = dictionaries[locale];
   const { data, isLoading } = useQuery({ queryKey: ["decomposition"], queryFn: fetchDecomposition });
+  const varianceData = [
+    { name: t.trend, value: 52, color: lineColors.trend },
+    { name: t.seasonality, value: 31, color: lineColors.seasonality },
+    { name: t.residual, value: 17, color: lineColors.residual },
+  ];
+  const componentImpact = [
+    { name: t.trend, value: 52 },
+    { name: t.seasonality, value: 31 },
+    { name: t.residual, value: 17 },
+  ];
 
   const metricCards = useMemo(() => {
     if (!data) return [];
@@ -133,6 +151,16 @@ export function DecompositionView() {
             ))}
           </section>
 
+          <section className="grid gap-4 xl:grid-cols-[1.2fr_.8fr]">
+            <AreaLoadChart title="Load envelope" data={data?.points ?? []} />
+            <ComponentPieChart title="Component share" data={varianceData} />
+          </section>
+
+          <section className="grid gap-4 xl:grid-cols-2">
+            <ComponentBarChart title="Explained variance" data={componentImpact} />
+            <ModelFitChart title="Model fit" data={data?.points ?? []} />
+          </section>
+
           <article className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
             <h2 className="font-semibold">{t.interpretation}</h2>
             <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{t.interpretationText}</p>
@@ -140,6 +168,105 @@ export function DecompositionView() {
         </div>
       </section>
     </>
+  );
+}
+
+export function AreaLoadChart({ title, data }: { title: string; data: Array<Record<string, string | number>> }) {
+  return (
+    <ChartCard title={title} height="h-72">
+      <ResponsiveContainer width="100%" height="100%">
+        <AreaChart data={data} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
+          <defs>
+            <linearGradient id="sourceArea" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="5%" stopColor={lineColors.source} stopOpacity={0.36} />
+              <stop offset="95%" stopColor={lineColors.source} stopOpacity={0.03} />
+            </linearGradient>
+          </defs>
+          <CartesianGrid strokeDasharray="3 3" stroke="currentColor" opacity={0.12} />
+          <XAxis dataKey="date" tickLine={false} axisLine={false} fontSize={12} />
+          <YAxis tickLine={false} axisLine={false} fontSize={12} width={48} />
+          <Tooltip contentStyle={{ borderRadius: 8, border: "1px solid #e2e8f0", color: "#0f172a" }} />
+          <Area type="monotone" dataKey="source" stroke={lineColors.source} fill="url(#sourceArea)" strokeWidth={2} />
+        </AreaChart>
+      </ResponsiveContainer>
+    </ChartCard>
+  );
+}
+
+export function ComponentBarChart({ title, data }: { title: string; data: Array<Record<string, string | number>> }) {
+  return (
+    <ChartCard title={title} height="h-64">
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={data} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
+          <CartesianGrid strokeDasharray="3 3" stroke="currentColor" opacity={0.12} />
+          <XAxis dataKey="name" tickLine={false} axisLine={false} fontSize={12} />
+          <YAxis tickLine={false} axisLine={false} fontSize={12} width={40} />
+          <Tooltip contentStyle={{ borderRadius: 8, border: "1px solid #e2e8f0", color: "#0f172a" }} />
+          <Bar dataKey="value" radius={[6, 6, 0, 0]}>
+            {[lineColors.trend, lineColors.seasonality, lineColors.residual].map((color) => (
+              <Cell key={color} fill={color} />
+            ))}
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
+    </ChartCard>
+  );
+}
+
+export function ComponentPieChart({
+  title,
+  data,
+}: {
+  title: string;
+  data: Array<{ name: string; value: number; color: string }>;
+}) {
+  return (
+    <ChartCard title={title} height="h-72">
+      <ResponsiveContainer width="100%" height="100%">
+        <PieChart>
+          <Pie data={data} dataKey="value" nameKey="name" innerRadius={54} outerRadius={88} paddingAngle={3}>
+            {data.map((entry) => (
+              <Cell key={entry.name} fill={entry.color} />
+            ))}
+          </Pie>
+          <Tooltip contentStyle={{ borderRadius: 8, border: "1px solid #e2e8f0", color: "#0f172a" }} />
+          <Legend />
+        </PieChart>
+      </ResponsiveContainer>
+    </ChartCard>
+  );
+}
+
+export function ModelFitChart({ title, data }: { title: string; data: Array<Record<string, string | number>> }) {
+  const modelData = data.map((point) => ({
+    ...point,
+    fitted: Number(point.trend ?? 0) + Number(point.seasonality ?? 0),
+  }));
+
+  return (
+    <ChartCard title={title} height="h-64">
+      <ResponsiveContainer width="100%" height="100%">
+        <ComposedChart data={modelData} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
+          <CartesianGrid strokeDasharray="3 3" stroke="currentColor" opacity={0.12} />
+          <XAxis dataKey="date" tickLine={false} axisLine={false} fontSize={12} />
+          <YAxis tickLine={false} axisLine={false} fontSize={12} width={48} />
+          <Tooltip contentStyle={{ borderRadius: 8, border: "1px solid #e2e8f0", color: "#0f172a" }} />
+          <Legend />
+          <Bar dataKey="residual" fill={lineColors.residual} opacity={0.28} radius={[4, 4, 0, 0]} />
+          <Line type="monotone" dataKey="source" stroke={lineColors.source} strokeWidth={2} dot={false} />
+          <Line type="monotone" dataKey="fitted" stroke={lineColors.trend} strokeWidth={2} dot={false} />
+        </ComposedChart>
+      </ResponsiveContainer>
+    </ChartCard>
+  );
+}
+
+function ChartCard({ title, height, children }: { title: string; height: string; children: React.ReactNode }) {
+  return (
+    <article className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <h3 className="mb-3 text-sm font-semibold">{title}</h3>
+      <div className={height}>{children}</div>
+    </article>
   );
 }
 

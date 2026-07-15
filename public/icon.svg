@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Energy Analytics icon">
+  <defs>
+    <linearGradient id="bg" x1="76" x2="436" y1="72" y2="440" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0f172a"/>
+      <stop offset="1" stop-color="#155e75"/>
+    </linearGradient>
+    <linearGradient id="line" x1="92" x2="420" y1="336" y2="192" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#38bdf8"/>
+      <stop offset=".55" stop-color="#22c55e"/>
+      <stop offset="1" stop-color="#a78bfa"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <path d="M126 346h61l45-152 58 222 50-196 38 126h26" fill="none" stroke="url(#line)" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M147 158h218M184 112l72 46 72-46M256 158v216" fill="none" stroke="#e0f2fe" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" opacity=".92"/>
+</svg>

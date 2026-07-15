@@ -47,6 +47,8 @@ Core screens implemented in the app:
 - Mobile icon navigation
 - Synthetic decomposition API for local development
 - Responsive KPI cards, charts, tables, and panels
+- Line, area, bar, composed, pie, and radar chart views
+- SEO metadata, favicon, web app manifest, robots, sitemap, and Open Graph preview
 - Docker-ready standalone Next.js build
 
 ## Demo Credentials
@@ -85,6 +87,7 @@ next dev --turbo
 | `PORT` | `3000` | Local or container port for the Next.js server |
 | `APP_HOST` | `127.0.0.1` | Host used by local `npm run dev` and `npm run start` |
 | `NEXT_PUBLIC_API_BASE_URL` | empty | Optional public API base URL for Axios |
+| `NEXT_PUBLIC_SITE_URL` | `http://127.0.0.1:3000` | Canonical URL used for metadata, sitemap, robots, and Open Graph |
 | `DEMO_AUTH_EMAIL` | `demo@energy.local` | Demo login email |
 | `DEMO_AUTH_PASSWORD` | `demo123` | Demo login password |
 
@@ -94,6 +97,7 @@ Example:
 PORT=3000
 APP_HOST=127.0.0.1
 NEXT_PUBLIC_API_BASE_URL=
+NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3000
 DEMO_AUTH_EMAIL=demo@energy.local
 DEMO_AUTH_PASSWORD=demo123
 ```

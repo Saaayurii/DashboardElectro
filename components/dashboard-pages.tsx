@@ -2,11 +2,19 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2, Download, FileText, Gauge, Play, Settings2, SlidersHorizontal, UploadCloud } from "lucide-react";
-import { MiniChart, lineColors } from "@/components/decomposition-view";
+import {
+  AreaLoadChart,
+  ComponentBarChart,
+  ComponentPieChart,
+  MiniChart,
+  ModelFitChart,
+  lineColors,
+} from "@/components/decomposition-view";
 import { fetchDecomposition } from "@/lib/api";
 import { dictionaries } from "@/lib/i18n";
 import { useAppStore } from "@/lib/store";
 import type { DictionaryKey } from "@/lib/i18n";
+import { PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart, ResponsiveContainer, Tooltip } from "recharts";
 
 type PageKind = "data" | "analysis" | "visualization" | "models" | "reports" | "settings";
 
@@ -74,26 +82,44 @@ function DataPage({ t }: { t: Record<string, string> }) {
 }
 
 function AnalysisPage({ t, data }: { t: Record<string, string>; data: Array<Record<string, string | number>> }) {
+  const componentImpact = [
+    { name: t.trend, value: 52 },
+    { name: t.seasonality, value: 31 },
+    { name: t.residual, value: 17 },
+  ];
+
   return (
     <section className="grid gap-5 xl:grid-cols-3">
       <div className="xl:col-span-2">
-        <MiniChart title={t.sourceSeries} data={data} dataKey="source" color={lineColors.source} />
+        <AreaLoadChart title={t.sourceSeries} data={data} />
       </div>
       <SidePanel title={t.rowAnalysis} items={["Mean: 2345 MW", "Std deviation: 418 MW", "Season period: 24 h", "Outliers: 3"]} />
       <InfoTile icon={Gauge} label="ACF peak" value="24 h" />
       <InfoTile icon={SlidersHorizontal} label="Trend slope" value="+38 MW/day" />
       <InfoTile icon={CheckCircle2} label={t.quality} value={t.statusReady} />
+      <div className="xl:col-span-3">
+        <ComponentBarChart title="Component impact" data={componentImpact} />
+      </div>
     </section>
   );
 }
 
 function VisualizationPage({ t, data }: { t: Record<string, string>; data: Array<Record<string, string | number>> }) {
+  const varianceData = [
+    { name: t.trend, value: 52, color: lineColors.trend },
+    { name: t.seasonality, value: 31, color: lineColors.seasonality },
+    { name: t.residual, value: 17, color: lineColors.residual },
+  ];
+
   return (
     <section className="grid gap-5 lg:grid-cols-2">
+      <div className="lg:col-span-2">
+        <ModelFitChart title="Observed vs fitted" data={data} />
+      </div>
       <MiniChart title={t.sourceSeries} data={data} dataKey="source" color={lineColors.source} />
       <MiniChart title={t.trend} data={data} dataKey="trend" color={lineColors.trend} />
       <MiniChart title={t.seasonality} data={data} dataKey="seasonality" color={lineColors.seasonality} />
-      <MiniChart title={t.residual} data={data} dataKey="residual" color={lineColors.residual} />
+      <ComponentPieChart title="Component share" data={varianceData} />
     </section>
   );
 }
@@ -109,7 +135,10 @@ function ModelsPage({ t }: { t: Record<string, string> }) {
           ["ETS", "0.81", "14.2%", t.statusWarning],
         ]}
       />
-      <SidePanel title={t.chosenModel} items={["STL (Additive)", "Period: 24 h", "Robust mode: enabled", "Residual smoothing: low"]} />
+      <ModelRadarChart />
+      <div className="xl:col-span-2">
+        <SidePanel title={t.chosenModel} items={["STL (Additive)", "Period: 24 h", "Robust mode: enabled", "Residual smoothing: low"]} />
+      </div>
     </section>
   );
 }
@@ -171,6 +200,35 @@ function InfoTile({ icon: Icon, label, value }: { icon: React.ElementType; label
       <Icon size={22} className="text-ocean" />
       <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">{label}</p>
       <strong className="mt-2 block text-xl">{value}</strong>
+    </article>
+  );
+}
+
+function ModelRadarChart() {
+  const data = [
+    { metric: "R2", STL: 84, ETS: 81, MA: 78 },
+    { metric: "Stability", STL: 88, ETS: 76, MA: 71 },
+    { metric: "Speed", STL: 72, ETS: 82, MA: 94 },
+    { metric: "MAPE", STL: 78, ETS: 70, MA: 62 },
+    { metric: "Residuals", STL: 81, ETS: 74, MA: 68 },
+  ];
+
+  return (
+    <article className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <h2 className="font-semibold">Model score radar</h2>
+      <div className="mt-4 h-72">
+        <ResponsiveContainer width="100%" height="100%">
+          <RadarChart data={data}>
+            <PolarGrid stroke="currentColor" opacity={0.18} />
+            <PolarAngleAxis dataKey="metric" fontSize={12} />
+            <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} axisLine={false} />
+            <Tooltip contentStyle={{ borderRadius: 8, border: "1px solid #e2e8f0", color: "#0f172a" }} />
+            <Radar name="STL" dataKey="STL" stroke={lineColors.source} fill={lineColors.source} fillOpacity={0.22} />
+            <Radar name="ETS" dataKey="ETS" stroke={lineColors.trend} fill={lineColors.trend} fillOpacity={0.14} />
+            <Radar name="MA" dataKey="MA" stroke={lineColors.seasonality} fill={lineColors.seasonality} fillOpacity={0.12} />
+          </RadarChart>
+        </ResponsiveContainer>
+      </div>
     </article>
   );
 }
