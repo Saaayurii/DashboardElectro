@@ -1,0 +1,16 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: energy-analytics-dashboard
+    ports:
+      - "${PORT:-3000}:${PORT:-3000}"
+    environment:
+      NODE_ENV: production
+      PORT: ${PORT:-3000}
+      APP_HOST: 0.0.0.0
+      NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-}
+      DEMO_AUTH_EMAIL: ${DEMO_AUTH_EMAIL:-demo@energy.local}
+      DEMO_AUTH_PASSWORD: ${DEMO_AUTH_PASSWORD:-demo123}
