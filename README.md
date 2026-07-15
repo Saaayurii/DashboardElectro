@@ -1,92 +1,277 @@
 # Energy Analytics Dashboard
 
-Next.js + TypeScript + Turbopack + Tailwind dashboard for decomposition of an aggregated electric grid load time series.
+Dashboard for decomposing an aggregated electric grid load time series into trend, seasonality, and residual components.
 
-## Stack
-- Next.js App Router
-- TypeScript
-- Tailwind CSS
-- Axios
-- Zustand
-- TanStack Query
-- Recharts
-- Lightweight demo auth
-- RU/EN i18n
-- Light/dark theme
-- Docker and Docker Compose
+The project is built as a private analytical workspace: a user signs in with demo credentials, opens the dashboard, navigates between analysis sections, switches language and theme, and reviews synthetic STL-style decomposition data on Recharts visualizations.
 
-## Demo Auth
+## Preview
 
-Use these credentials:
+Core screens implemented in the app:
+
+- Demo login with lightweight authentication
+- Private analytics area protected by middleware
+- Collapsible sidebar navigation
+- Overview page with operational metrics
+- Data loading page
+- Time series analysis page
+- STL decomposition page
+- Component visualization page
+- Model comparison page
+- Reports page
+- Settings page with theme controls
+
+## Tech Stack
+
+| Area | Technology |
+| --- | --- |
+| Framework | Next.js App Router |
+| Language | TypeScript |
+| Dev server | Turbopack |
+| Styling | Tailwind CSS |
+| HTTP client | Axios |
+| Client state | Zustand |
+| Server state | TanStack Query |
+| Charts | Recharts |
+| Icons | Lucide React |
+| Containerization | Docker, Docker Compose |
+
+## Features
+
+- Private route group under `/dashboard`
+- Cookie-based demo auth through `POST /api/auth/login`
+- Middleware redirect for unauthenticated users
+- RU/EN interface dictionaries
+- Light and dark theme switching
+- Persisted UI settings through Zustand
+- Collapsible desktop sidebar
+- Mobile icon navigation
+- Synthetic decomposition API for local development
+- Responsive KPI cards, charts, tables, and panels
+- Docker-ready standalone Next.js build
+
+## Demo Credentials
 
 ```txt
-email: demo@energy.local
-password: demo123
+Email:    demo@energy.local
+Password: demo123
 ```
 
-The private route is `/dashboard`. Unauthenticated users are redirected to `/login`.
+These values can be changed through environment variables.
 
-## Local Development
+## Quick Start
 
 ```bash
 npm install
+cp .env.example .env.local
 npm run dev
 ```
 
-Open `http://localhost:3000`.
+Open:
 
-Turbopack is enabled through:
+```txt
+http://127.0.0.1:3000
+```
+
+The dev script uses Turbopack:
 
 ```bash
 next dev --turbo
 ```
 
-If your machine hits a file watcher limit, use:
+## Environment Variables
 
-```bash
-WATCHPACK_POLLING=true npm run dev
+| Variable | Default | Description |
+| --- | --- | --- |
+| `PORT` | `3000` | Local or container port for the Next.js server |
+| `APP_HOST` | `127.0.0.1` | Host used by local `npm run dev` and `npm run start` |
+| `NEXT_PUBLIC_API_BASE_URL` | empty | Optional public API base URL for Axios |
+| `DEMO_AUTH_EMAIL` | `demo@energy.local` | Demo login email |
+| `DEMO_AUTH_PASSWORD` | `demo123` | Demo login password |
+
+Example:
+
+```env
+PORT=3000
+APP_HOST=127.0.0.1
+NEXT_PUBLIC_API_BASE_URL=
+DEMO_AUTH_EMAIL=demo@energy.local
+DEMO_AUTH_PASSWORD=demo123
 ```
 
-## Production Build
+## Scripts
+
+```bash
+npm run dev
+```
+
+Starts the development server with Turbopack.
 
 ```bash
 npm run build
+```
+
+Creates a production build and runs TypeScript checks.
+
+```bash
 npm run start
 ```
 
+Starts the production server after `npm run build`.
+
+```bash
+npm run lint
+```
+
+Runs Next.js linting.
+
 ## Docker
+
+Build and run:
 
 ```bash
 docker compose up --build
 ```
 
-Open `http://localhost:3000`.
+The compose file reads the same env variables:
 
-## API Routes
+```bash
+PORT=3000 docker compose up --build
+```
 
-- `POST /api/auth/login` accepts demo credentials and returns a demo token.
-- `GET /api/decomposition` returns a synthetic STL-style decomposition dataset for charts.
+Inside Docker, the app binds to `0.0.0.0` and exposes the configured `PORT`.
 
 ## App Routes
 
-- `/dashboard` - overview
-- `/dashboard/data` - data loading
-- `/dashboard/analysis` - time series analysis
-- `/dashboard/decomposition` - STL decomposition
-- `/dashboard/visualization` - component visualization
-- `/dashboard/models` - model comparison
-- `/dashboard/reports` - reports
-- `/dashboard/settings` - settings and theme switcher
+| Route | Purpose |
+| --- | --- |
+| `/login` | Demo sign-in page |
+| `/dashboard` | Operational overview |
+| `/dashboard/data` | Data loading and validation |
+| `/dashboard/analysis` | Time series analysis |
+| `/dashboard/decomposition` | STL decomposition dashboard |
+| `/dashboard/visualization` | Component charts |
+| `/dashboard/models` | Model comparison |
+| `/dashboard/reports` | Report export cards |
+| `/dashboard/settings` | Theme and app settings |
+
+Unauthenticated users are redirected from `/dashboard/*` to `/login`.
+
+## API Routes
+
+### `POST /api/auth/login`
+
+Accepts demo credentials and returns a token plus user profile.
+
+Request:
+
+```json
+{
+  "email": "demo@energy.local",
+  "password": "demo123"
+}
+```
+
+Response:
+
+```json
+{
+  "token": "demo-token",
+  "user": {
+    "email": "demo@energy.local",
+    "name": "Алексей П.",
+    "role": "Аналитик"
+  }
+}
+```
+
+### `GET /api/decomposition`
+
+Returns synthetic decomposition data:
+
+- source load series
+- trend component
+- seasonality component
+- residual component
+- model metrics
+
+The data is generated locally and is suitable for UI development without an external backend.
 
 ## Project Structure
 
 ```txt
 app/
   api/
+    auth/login/
+    decomposition/
   dashboard/
+    analysis/
+    data/
+    decomposition/
+    models/
+    reports/
+    settings/
+    visualization/
   login/
 components/
+  dashboard-pages.tsx
+  dashboard-shell.tsx
+  decomposition-view.tsx
+  providers.tsx
 lib/
+  api.ts
+  i18n.ts
+  store.ts
+  types.ts
+middleware.ts
 Dockerfile
 docker-compose.yml
 ```
+
+## Architecture Notes
+
+- `components/providers.tsx` wires TanStack Query and applies the persisted theme class.
+- `components/dashboard-shell.tsx` owns the dashboard layout, sidebar, mobile navigation, language switcher, theme switcher, and logout action.
+- `lib/store.ts` stores user state, locale, theme, and sidebar collapse state with Zustand persistence.
+- `lib/api.ts` centralizes Axios calls.
+- `middleware.ts` protects private dashboard routes using the `energy_auth` cookie.
+- `app/api/decomposition/route.ts` generates deterministic synthetic series data for charts.
+
+## Troubleshooting
+
+### Internal Server Error after rebuilding
+
+If the dev server was running while `.next` changed, stop the server and clear the build cache:
+
+```bash
+node -e "require('fs').rmSync('.next',{recursive:true,force:true})"
+npm run dev
+```
+
+### File watcher limit on macOS
+
+If you see watcher errors, run:
+
+```bash
+WATCHPACK_POLLING=true npm run dev
+```
+
+### Port or host issues
+
+Change `.env.local`:
+
+```env
+PORT=3001
+APP_HOST=127.0.0.1
+```
+
+Then restart the dev server.
+
+## Production Checklist
+
+Before using this as a real production application:
+
+- Replace demo auth with a real auth provider.
+- Move decomposition logic to a backend service or data pipeline.
+- Add real dataset upload and validation.
+- Add tests for auth middleware, API responses, and chart pages.
+- Configure CI for `npm run build`.
