@@ -99,7 +99,7 @@ export function DecompositionView() {
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium">{t[key]}</p>
                     <p className="truncate text-xs text-slate-500 dark:text-slate-400">
-                      {index === 0 ? "Наблюдаемые данные" : "Компонента STL"}
+                      {index === 0 ? t.observedData : t.stlComponent}
                     </p>
                   </div>
                 </div>
@@ -123,7 +123,7 @@ export function DecompositionView() {
             </div>
             <div className="h-[430px]">
               {isLoading || !data ? (
-                <div className="flex h-full items-center justify-center text-sm text-slate-500">Loading...</div>
+                <div className="flex h-full items-center justify-center text-sm text-slate-500">{t.loading}</div>
               ) : (
                 <ResponsiveContainer width="100%" height="100%">
                   <ReLineChart data={data.points} margin={{ top: 10, right: 18, left: 0, bottom: 4 }}>
@@ -152,13 +152,13 @@ export function DecompositionView() {
           </section>
 
           <section className="grid gap-4 xl:grid-cols-[1.2fr_.8fr]">
-            <AreaLoadChart title="Load envelope" data={data?.points ?? []} />
-            <ComponentPieChart title="Component share" data={varianceData} />
+            <AreaLoadChart title={t.loadEnvelope} data={data?.points ?? []} />
+            <ComponentPieChart title={t.componentShare} data={varianceData} />
           </section>
 
           <section className="grid gap-4 xl:grid-cols-2">
-            <ComponentBarChart title="Explained variance" data={componentImpact} />
-            <ModelFitChart title="Model fit" data={data?.points ?? []} />
+            <ComponentBarChart title={t.explainedVariance} data={componentImpact} />
+            <ModelFitChart title={t.modelFit} data={data?.points ?? []} />
           </section>
 
           <article className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">

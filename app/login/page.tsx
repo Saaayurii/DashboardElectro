@@ -27,7 +27,7 @@ export default function LoginPage() {
       document.cookie = `energy_auth=${data.token}; path=/; max-age=86400; SameSite=Lax`;
       router.push("/dashboard");
     } catch {
-      setError("Invalid credentials");
+      setError(t.invalidCredentials);
     } finally {
       setLoading(false);
     }

@@ -5,8 +5,8 @@ import { Providers } from "@/components/providers";
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://127.0.0.1:3000"),
   title: {
-    default: "Energy Analytics Dashboard | Electric Grid Load Decomposition",
-    template: "%s | Energy Analytics Dashboard",
+    default: "ЭнергоАналитика | Декомпозиция нагрузки электрической сети",
+    template: "%s | ЭнергоАналитика",
   },
   description:
     "Private Next.js dashboard for decomposition of aggregated electric grid load time series into trend, seasonality, and residual components.",

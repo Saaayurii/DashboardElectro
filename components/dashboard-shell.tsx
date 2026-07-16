@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -18,6 +19,7 @@ import {
   PieChart,
   Settings,
   Sun,
+  X,
   Zap,
 } from "lucide-react";
 import { dictionaries } from "@/lib/i18n";
@@ -40,6 +42,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const { locale, theme, user, sidebarCollapsed, setLocale, setTheme, setUser, setSidebarCollapsed } = useAppStore();
   const t = dictionaries[locale];
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    document.title = t.siteTitle;
+  }, [t.siteTitle]);
 
   function logout() {
     document.cookie = "energy_auth=; path=/; max-age=0";
@@ -54,35 +61,26 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         style={{ "--sidebar-width": sidebarCollapsed ? "88px" : "260px" } as React.CSSProperties}
       >
         <aside className="hidden border-r border-slate-200 bg-slate-950 text-white lg:flex lg:flex-col dark:border-slate-800">
-          <div className={`flex h-20 items-center ${sidebarCollapsed ? "justify-center px-3" : "justify-between px-5"}`}>
+          <div className={`flex h-20 items-center ${sidebarCollapsed ? "justify-center px-3" : "px-5"}`}>
             <Link href="/dashboard" className="flex min-w-0 items-center gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/10">
                 <Zap size={20} />
               </span>
               {!sidebarCollapsed ? <strong className="truncate">{t.appName}</strong> : null}
             </Link>
-            {!sidebarCollapsed ? (
-              <button
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-300 hover:bg-white/10 hover:text-white"
-                onClick={() => setSidebarCollapsed(true)}
-                aria-label={t.collapseMenu}
-                title={t.collapseMenu}
-              >
-                <ChevronLeft size={18} />
-              </button>
-            ) : null}
           </div>
 
-          {sidebarCollapsed ? (
+          <div className={sidebarCollapsed ? "px-3 pb-3" : "px-4 pb-3"}>
             <button
-              className="mx-auto mb-3 inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-300 hover:bg-white/10 hover:text-white"
-              onClick={() => setSidebarCollapsed(false)}
-              aria-label={t.expandMenu}
-              title={t.expandMenu}
+              className={`flex h-10 w-full items-center rounded-lg text-sm text-slate-300 transition hover:bg-white/10 hover:text-white ${sidebarCollapsed ? "justify-center" : "gap-3 px-3"}`}
+              onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+              aria-label={sidebarCollapsed ? t.expandMenu : t.collapseMenu}
+              title={sidebarCollapsed ? t.expandMenu : t.collapseMenu}
             >
-              <ChevronRight size={18} />
+              {sidebarCollapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
+              {!sidebarCollapsed ? <span>{t.collapseMenu}</span> : null}
             </button>
-          ) : null}
+          </div>
 
           <nav className={`flex-1 space-y-1 ${sidebarCollapsed ? "px-3" : "px-4"}`}>
             {nav.map((item) => {
@@ -107,8 +105,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           <div className={`m-4 rounded-lg border border-white/10 ${sidebarCollapsed ? "p-2" : "p-4"}`}>
             {!sidebarCollapsed ? (
               <>
-                <p className="text-sm font-medium">{user?.name ?? "Demo user"}</p>
-                <p className="text-xs text-slate-400">{user?.role ?? "Analyst"}</p>
+                <p className="text-sm font-medium">{user?.name ?? t.demoUser}</p>
+                <p className="text-xs text-slate-400">{user?.role ?? t.analyst}</p>
               </>
             ) : null}
             <button
@@ -123,38 +121,24 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </div>
         </aside>
 
-        <section className="min-w-0">
+        <section className="min-w-0 overflow-x-hidden">
           <header className="sticky top-0 z-20 border-b border-slate-200 bg-slate-100/90 px-4 py-3 backdrop-blur dark:border-slate-800 dark:bg-slate-950/90 sm:px-6 lg:px-8">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 lg:hidden">
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-slate-950 text-white dark:bg-white dark:text-slate-950">
+                <button
+                  type="button"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-slate-950 text-white dark:bg-white dark:text-slate-950"
+                  onClick={() => setMobileMenuOpen(true)}
+                  aria-label={t.expandMenu}
+                  aria-expanded={mobileMenuOpen}
+                  aria-controls="mobile-navigation"
+                >
                   <Menu size={19} />
-                </span>
-                <strong>{t.appName}</strong>
+                </button>
+                <strong className="max-w-[150px] truncate sm:max-w-none">{t.appName}</strong>
               </div>
-              <nav className="flex max-w-full gap-2 overflow-x-auto lg:hidden">
-                {nav.map((item) => {
-                  const Icon = item.icon;
-                  const active = pathname === item.href;
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border ${
-                        active
-                          ? "border-slate-950 bg-slate-950 text-white dark:border-white dark:bg-white dark:text-slate-950"
-                          : "border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
-                      }`}
-                      aria-label={t[item.key]}
-                      title={t[item.key]}
-                    >
-                      <Icon size={17} />
-                    </Link>
-                  );
-                })}
-              </nav>
               <div className="ml-auto flex items-center gap-2">
-                <button className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900" aria-label="Notifications">
+                <button className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900" aria-label={t.notifications} title={t.notifications}>
                   <Bell size={18} />
                 </button>
                 <button
@@ -177,6 +161,43 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               </div>
             </div>
           </header>
+
+          {mobileMenuOpen ? (
+            <div className="fixed inset-0 z-30 lg:hidden" id="mobile-navigation">
+              <button type="button" className="absolute inset-0 bg-slate-950/45" onClick={() => setMobileMenuOpen(false)} aria-label={t.closeMenu} />
+              <aside className="relative flex h-full w-[min(300px,calc(100vw-48px))] flex-col bg-slate-950 text-white shadow-2xl">
+                <div className="flex h-20 items-center justify-between px-5">
+                  <Link href="/dashboard" className="flex min-w-0 items-center gap-3" onClick={() => setMobileMenuOpen(false)}>
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/10"><Zap size={20} /></span>
+                    <strong className="truncate">{t.appName}</strong>
+                  </Link>
+                  <button type="button" className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-300 hover:bg-white/10 hover:text-white" onClick={() => setMobileMenuOpen(false)} aria-label={t.closeMenu} title={t.closeMenu}>
+                    <X size={19} />
+                  </button>
+                </div>
+                <nav className="flex-1 space-y-1 px-4">
+                  {nav.map((item) => {
+                    const Icon = item.icon;
+                    const active = pathname === item.href;
+                    return (
+                      <Link key={item.href} href={item.href} onClick={() => setMobileMenuOpen(false)} className={`flex items-center gap-3 rounded-lg px-3 py-3 text-sm transition ${active ? "bg-white/10 text-white" : "text-slate-300 hover:bg-white/10 hover:text-white"}`}>
+                        <Icon size={18} />
+                        {t[item.key]}
+                      </Link>
+                    );
+                  })}
+                </nav>
+                <div className="m-4 rounded-lg border border-white/10 p-4">
+                  <p className="text-sm font-medium">{user?.name ?? t.demoUser}</p>
+                  <p className="text-xs text-slate-400">{user?.role ?? t.analyst}</p>
+                  <button className="mt-3 flex items-center gap-2 text-sm text-slate-300 hover:text-white" onClick={logout}>
+                    <LogOut size={16} />
+                    {t.logout}
+                  </button>
+                </div>
+              </aside>
+            </div>
+          ) : null}
 
           <div className="p-4 sm:p-6 lg:p-8">{children}</div>
         </section>

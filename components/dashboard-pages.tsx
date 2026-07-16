@@ -63,20 +63,20 @@ function DataPage({ t }: { t: Record<string, string> }) {
       <article className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <h2 className="font-semibold">{t.dataLoad}</h2>
         <div className="mt-5 grid gap-4 md:grid-cols-3">
-          <InfoTile icon={UploadCloud} label="SCADA import" value="load_may_2024.csv" />
+          <InfoTile icon={UploadCloud} label={t.scadaImport} value="load_may_2024.csv" />
           <InfoTile icon={CheckCircle2} label={t.quality} value="98.7%" />
           <InfoTile icon={Gauge} label={t.records} value="744" />
         </div>
         <Table
           rows={[
             ["SCADA A", "744", t.statusReady],
-            ["Weather API", "744", t.statusReady],
-            ["Calendar", "31", t.statusReady],
+            [t.weatherApi, "744", t.statusReady],
+            [t.calendar, "31", t.statusReady],
           ]}
-          headers={[t.source, t.records, "Status"]}
+          headers={[t.source, t.records, t.status]}
         />
       </article>
-      <SidePanel title={t.action} items={["Validate timestamps", "Normalize MW values", "Fill missing intervals", "Save dataset snapshot"]} />
+      <SidePanel title={t.action} items={[t.validateTimestamps, t.normalizeMwValues, t.fillMissingIntervals, t.saveDatasetSnapshot]} />
     </section>
   );
 }
@@ -93,12 +93,12 @@ function AnalysisPage({ t, data }: { t: Record<string, string>; data: Array<Reco
       <div className="xl:col-span-2">
         <AreaLoadChart title={t.sourceSeries} data={data} />
       </div>
-      <SidePanel title={t.rowAnalysis} items={["Mean: 2345 MW", "Std deviation: 418 MW", "Season period: 24 h", "Outliers: 3"]} />
-      <InfoTile icon={Gauge} label="ACF peak" value="24 h" />
-      <InfoTile icon={SlidersHorizontal} label="Trend slope" value="+38 MW/day" />
+      <SidePanel title={t.rowAnalysis} items={[t.meanLoad, t.stdDeviation, t.seasonPeriod, t.outliers]} />
+      <InfoTile icon={Gauge} label={t.acfPeak} value="24 h" />
+      <InfoTile icon={SlidersHorizontal} label={t.trendSlope} value="+38 MW/day" />
       <InfoTile icon={CheckCircle2} label={t.quality} value={t.statusReady} />
       <div className="xl:col-span-3">
-        <ComponentBarChart title="Component impact" data={componentImpact} />
+        <ComponentBarChart title={t.componentImpact} data={componentImpact} />
       </div>
     </section>
   );
@@ -114,12 +114,12 @@ function VisualizationPage({ t, data }: { t: Record<string, string>; data: Array
   return (
     <section className="grid gap-5 lg:grid-cols-2">
       <div className="lg:col-span-2">
-        <ModelFitChart title="Observed vs fitted" data={data} />
+        <ModelFitChart title={t.observedVsFitted} data={data} />
       </div>
       <MiniChart title={t.sourceSeries} data={data} dataKey="source" color={lineColors.source} />
       <MiniChart title={t.trend} data={data} dataKey="trend" color={lineColors.trend} />
       <MiniChart title={t.seasonality} data={data} dataKey="seasonality" color={lineColors.seasonality} />
-      <ComponentPieChart title="Component share" data={varianceData} />
+      <ComponentPieChart title={t.componentShare} data={varianceData} />
     </section>
   );
 }
@@ -128,16 +128,16 @@ function ModelsPage({ t }: { t: Record<string, string> }) {
   return (
     <section className="grid gap-5 xl:grid-cols-[1fr_360px]">
       <Table
-        headers={["Model", "R²", "MAPE", t.statusReady]}
+        headers={[t.model, "R²", "MAPE", t.status]}
         rows={[
           ["STL (Additive)", "0.84", "12.3%", t.statusReady],
-          ["Moving Average", "0.78", "16.9%", t.statusReady],
+          [t.movingAverage, "0.78", "16.9%", t.statusReady],
           ["ETS", "0.81", "14.2%", t.statusWarning],
         ]}
       />
-      <ModelRadarChart />
+      <ModelRadarChart t={t} />
       <div className="xl:col-span-2">
-        <SidePanel title={t.chosenModel} items={["STL (Additive)", "Period: 24 h", "Robust mode: enabled", "Residual smoothing: low"]} />
+        <SidePanel title={t.chosenModel} items={["STL (Additive)", t.period24h, t.robustModeEnabled, t.residualSmoothingLow]} />
       </div>
     </section>
   );
@@ -146,7 +146,7 @@ function ModelsPage({ t }: { t: Record<string, string> }) {
 function ReportsPage({ t }: { t: Record<string, string> }) {
   return (
     <section className="grid gap-5 xl:grid-cols-3">
-      {["PDF Summary", "CSV Components", "Model Metrics"].map((item) => (
+      {[t.pdfSummary, t.csvComponents, t.modelMetrics].map((item) => (
         <article key={item} className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <FileText size={24} className="text-ocean" />
           <h2 className="mt-4 font-semibold">{item}</h2>
@@ -184,12 +184,12 @@ function SettingsPage({
               onClick={() => setTheme(mode)}
             >
               <Settings2 size={20} />
-              <span className="mt-3 block font-medium">{mode === "light" ? "Light" : "Dark"}</span>
+              <span className="mt-3 block font-medium">{mode === "light" ? t.lightTheme : t.darkTheme}</span>
             </button>
           ))}
         </div>
       </article>
-      <SidePanel title={t.settings} items={["Default interval: hourly", "Language: RU / EN", "Model: STL", "Private route: enabled"]} />
+      <SidePanel title={t.settings} items={[t.defaultIntervalHourly, t.languageRuEn, t.modelStl, t.privateRouteEnabled]} />
     </section>
   );
 }
@@ -204,18 +204,18 @@ function InfoTile({ icon: Icon, label, value }: { icon: React.ElementType; label
   );
 }
 
-function ModelRadarChart() {
+function ModelRadarChart({ t }: { t: Record<string, string> }) {
   const data = [
-    { metric: "R2", STL: 84, ETS: 81, MA: 78 },
-    { metric: "Stability", STL: 88, ETS: 76, MA: 71 },
-    { metric: "Speed", STL: 72, ETS: 82, MA: 94 },
-    { metric: "MAPE", STL: 78, ETS: 70, MA: 62 },
-    { metric: "Residuals", STL: 81, ETS: 74, MA: 68 },
+    { metric: t.r2Metric, STL: 84, ETS: 81, MA: 78 },
+    { metric: t.stability, STL: 88, ETS: 76, MA: 71 },
+    { metric: t.speed, STL: 72, ETS: 82, MA: 94 },
+    { metric: t.mapeMetric, STL: 78, ETS: 70, MA: 62 },
+    { metric: t.residualsMetric, STL: 81, ETS: 74, MA: 68 },
   ];
 
   return (
     <article className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-      <h2 className="font-semibold">Model score radar</h2>
+      <h2 className="font-semibold">{t.modelScoreRadar}</h2>
       <div className="mt-4 h-72">
         <ResponsiveContainer width="100%" height="100%">
           <RadarChart data={data}>
