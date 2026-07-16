@@ -54,6 +54,15 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     router.push("/login");
   }
 
+  function collapseMenuFromContent(event: React.MouseEvent<HTMLDivElement>) {
+    if (sidebarCollapsed || !window.matchMedia("(min-width: 1024px)").matches) return;
+
+    const target = event.target as HTMLElement;
+    if (target.closest("a, button, input, select, textarea, label, article, table, canvas, svg, h1, h2, h3, p, span, [role='dialog']")) return;
+
+    setSidebarCollapsed(true);
+  }
+
   return (
     <main className="min-h-screen bg-slate-100 text-slate-950 dark:bg-slate-950 dark:text-slate-100">
       <div
@@ -68,18 +77,6 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               </span>
               {!sidebarCollapsed ? <strong className="truncate">{t.appName}</strong> : null}
             </Link>
-          </div>
-
-          <div className={sidebarCollapsed ? "px-3 pb-3" : "px-4 pb-3"}>
-            <button
-              className={`flex h-10 w-full items-center rounded-lg text-sm text-slate-300 transition hover:bg-white/10 hover:text-white ${sidebarCollapsed ? "justify-center" : "gap-3 px-3"}`}
-              onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-              aria-label={sidebarCollapsed ? t.expandMenu : t.collapseMenu}
-              title={sidebarCollapsed ? t.expandMenu : t.collapseMenu}
-            >
-              {sidebarCollapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
-              {!sidebarCollapsed ? <span>{t.collapseMenu}</span> : null}
-            </button>
           </div>
 
           <nav className={`flex-1 space-y-1 ${sidebarCollapsed ? "px-3" : "px-4"}`}>
@@ -101,6 +98,18 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               );
             })}
           </nav>
+
+          <div className={sidebarCollapsed ? "px-3 pb-2" : "px-4 pb-2"}>
+            <button
+              className={`flex h-10 w-full items-center rounded-lg text-sm text-slate-300 transition hover:bg-white/10 hover:text-white ${sidebarCollapsed ? "justify-center" : "gap-3 px-3"}`}
+              onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+              aria-label={sidebarCollapsed ? t.expandMenu : t.collapseMenu}
+              title={sidebarCollapsed ? t.expandMenu : t.collapseMenu}
+            >
+              {sidebarCollapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
+              {!sidebarCollapsed ? <span>{t.collapseMenu}</span> : null}
+            </button>
+          </div>
 
           <div className={`m-4 rounded-lg border border-white/10 ${sidebarCollapsed ? "p-2" : "p-4"}`}>
             {!sidebarCollapsed ? (
@@ -199,7 +208,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             </div>
           ) : null}
 
-          <div className="p-4 sm:p-6 lg:p-8">{children}</div>
+          <div className="min-h-[calc(100vh-65px)] p-4 sm:p-6 lg:p-8" onClick={collapseMenuFromContent}>{children}</div>
         </section>
       </div>
     </main>
