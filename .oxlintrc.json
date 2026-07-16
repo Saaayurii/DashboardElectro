@@ -1,0 +1,15 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "ignorePatterns": [
+    ".next/**",
+    "next-env.d.ts",
+    "node_modules/**",
+    "outputs/**",
+    "python-qr/**",
+    "app/dashboard/page 2.tsx"
+  ]
+}

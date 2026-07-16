@@ -28,6 +28,7 @@ Core screens implemented in the app:
 | Language | TypeScript |
 | Dev server | Turbopack |
 | Styling | Tailwind CSS |
+| Quality | Oxlint, tsgo, React Compiler |
 | HTTP client | Axios |
 | Client state | Zustand |
 | Server state | TanStack Query |
@@ -126,7 +127,21 @@ Starts the production server after `npm run build`.
 npm run lint
 ```
 
-Runs Next.js linting.
+Runs Oxlint with correctness checks.
+
+```bash
+npm run lint:fix
+```
+
+Applies safe Oxlint fixes where available.
+
+```bash
+npm run typecheck
+```
+
+Runs the native TypeScript checker (`tsgo`). The stable `tsc` fallback is available as `npm run typecheck:tsc`.
+
+React Compiler is enabled through `experimental.reactCompiler` in `next.config.ts` and is applied during Next.js builds.
 
 ## Docker
 
