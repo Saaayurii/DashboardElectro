@@ -54,6 +54,7 @@ Core screens implemented in the app:
 - Installable PWA with a network-first navigation strategy and offline fallback
 - Server-provided initial decomposition data for first render, with TanStack Query hydration
 - Deferred overview chart chunk via `next/dynamic`
+- App Router error boundaries, loading skeletons, and 404 views for global and dashboard scopes
 - Docker-ready standalone Next.js build
 
 ## Demo Credentials
