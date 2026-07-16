@@ -48,6 +48,12 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     document.title = t.siteTitle;
   }, [t.siteTitle]);
 
+  useEffect(() => {
+    if (user?.name === "Алексей П.") {
+      setUser({ ...user, name: "Роман Павлович" });
+    }
+  }, [setUser, user]);
+
   function logout() {
     document.cookie = "energy_auth=; path=/; max-age=0";
     setUser(null);
@@ -69,8 +75,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         className="grid min-h-screen grid-cols-1 transition-[grid-template-columns] lg:grid-cols-[var(--sidebar-width)_1fr]"
         style={{ "--sidebar-width": sidebarCollapsed ? "88px" : "260px" } as React.CSSProperties}
       >
-        <aside className="hidden border-r border-slate-200 bg-slate-950 text-white lg:flex lg:flex-col dark:border-slate-800">
-          <div className={`flex h-20 items-center ${sidebarCollapsed ? "justify-center px-3" : "px-5"}`}>
+        <aside className="hidden overflow-hidden border-r border-slate-200 bg-slate-950 text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:self-start lg:flex-col dark:border-slate-800">
+          <div className={`flex h-20 shrink-0 items-center ${sidebarCollapsed ? "justify-center px-3" : "px-5"}`}>
             <Link href="/dashboard" className="flex min-w-0 items-center gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/10">
                 <Zap size={20} />
@@ -79,7 +85,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             </Link>
           </div>
 
-          <nav className={`flex-1 space-y-1 ${sidebarCollapsed ? "px-3" : "px-4"}`}>
+          <nav className={`min-h-0 flex-1 space-y-1 overflow-y-auto ${sidebarCollapsed ? "px-3" : "px-4"}`}>
             {nav.map((item) => {
               const Icon = item.icon;
               const active = pathname === item.href;
@@ -99,7 +105,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             })}
           </nav>
 
-          <div className={sidebarCollapsed ? "px-3 pb-2" : "px-4 pb-2"}>
+          <div className={`shrink-0 ${sidebarCollapsed ? "px-3 pb-2" : "px-4 pb-2"}`}>
             <button
               className={`flex h-10 w-full items-center rounded-lg text-sm text-slate-300 transition hover:bg-white/10 hover:text-white ${sidebarCollapsed ? "justify-center" : "gap-3 px-3"}`}
               onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
@@ -111,7 +117,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             </button>
           </div>
 
-          <div className={`m-4 rounded-lg border border-white/10 ${sidebarCollapsed ? "p-2" : "p-4"}`}>
+          <div className={`m-4 shrink-0 rounded-lg border border-white/10 ${sidebarCollapsed ? "p-2" : "p-4"}`}>
             {!sidebarCollapsed ? (
               <>
                 <p className="text-sm font-medium">{user?.name ?? t.demoUser}</p>
@@ -184,7 +190,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                     <X size={19} />
                   </button>
                 </div>
-                <nav className="flex-1 space-y-1 px-4">
+                <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto px-4">
                   {nav.map((item) => {
                     const Icon = item.icon;
                     const active = pathname === item.href;

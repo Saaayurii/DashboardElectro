@@ -10,7 +10,7 @@ export async function POST(request: Request) {
       token: "demo-token",
       user: {
         email,
-        name: "Алексей П.",
+        name: "Роман Павлович",
         role: "Аналитик",
       },
     });

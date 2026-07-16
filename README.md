@@ -182,7 +182,7 @@ Response:
   "token": "demo-token",
   "user": {
     "email": "demo@energy.local",
-    "name": "Алексей П.",
+    "name": "Роман Павлович",
     "role": "Аналитик"
   }
 }
