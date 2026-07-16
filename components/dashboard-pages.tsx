@@ -1,7 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { CheckCircle2, Download, FileText, Gauge, Play, Settings2, SlidersHorizontal, UploadCloud } from "lucide-react";
+import { BarChart3, CheckCircle2, Download, Eye, FileSpreadsheet, FileText, Gauge, Play, Settings2, SlidersHorizontal, UploadCloud, X } from "lucide-react";
 import {
   AreaLoadChart,
   ComponentBarChart,
@@ -144,19 +145,164 @@ function ModelsPage({ t }: { t: Record<string, string> }) {
 }
 
 function ReportsPage({ t }: { t: Record<string, string> }) {
+  const [selectedReport, setSelectedReport] = useState<"pdf" | "csv" | "metrics" | null>(null);
+  const reports = [
+    { id: "pdf" as const, title: t.pdfSummary, icon: FileText },
+    { id: "csv" as const, title: t.csvComponents, icon: FileSpreadsheet },
+    { id: "metrics" as const, title: t.modelMetrics, icon: BarChart3 },
+  ];
+
   return (
-    <section className="grid gap-5 xl:grid-cols-3">
-      {[t.pdfSummary, t.csvComponents, t.modelMetrics].map((item) => (
-        <article key={item} className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <FileText size={24} className="text-ocean" />
-          <h2 className="mt-4 font-semibold">{item}</h2>
-          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">01.05.2024 - 31.05.2024</p>
-          <button className="mt-5 inline-flex h-10 items-center gap-2 rounded-lg border border-slate-200 px-4 text-sm dark:border-slate-700">
+    <>
+      <section className="grid gap-5 xl:grid-cols-3">
+        {reports.map((report) => {
+          const Icon = report.icon;
+          return (
+            <article key={report.id} className="flex min-h-64 flex-col rounded-lg border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <Icon size={24} className="text-ocean" />
+              <h2 className="mt-4 font-semibold">{report.title}</h2>
+              <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">01.05.2024 - 31.05.2024</p>
+              <div className="mt-auto flex flex-wrap gap-2 pt-5">
+                <button
+                  className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-200 px-4 text-sm transition hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"
+                  onClick={() => setSelectedReport(report.id)}
+                  aria-label={`${t.openPreview}: ${report.title}`}
+                >
+                  <Eye size={16} />
+                  {t.preview}
+                </button>
+                <button className="inline-flex h-10 items-center gap-2 rounded-lg bg-slate-950 px-4 text-sm text-white transition hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200">
+                  <Download size={16} />
+                  {t.download}
+                </button>
+              </div>
+            </article>
+          );
+        })}
+      </section>
+
+      {selectedReport ? <ReportPreview report={selectedReport} t={t} onClose={() => setSelectedReport(null)} /> : null}
+    </>
+  );
+}
+
+function ReportPreview({
+  report,
+  t,
+  onClose,
+}: {
+  report: "pdf" | "csv" | "metrics";
+  t: Record<string, string>;
+  onClose: () => void;
+}) {
+  const titles = { pdf: t.pdfSummary, csv: t.csvComponents, metrics: t.modelMetrics };
+
+  return (
+    <div className="fixed inset-0 z-40 flex items-end bg-slate-950/45 p-0 sm:items-center sm:justify-center sm:p-6" role="dialog" aria-modal="true" aria-label={`${t.preview}: ${titles[report]}`}>
+      <button type="button" className="absolute inset-0" aria-label={t.closePreview} onClick={onClose} />
+      <section className="relative max-h-[92vh] w-full overflow-y-auto rounded-t-lg bg-white p-5 shadow-2xl dark:bg-slate-900 sm:max-w-4xl sm:rounded-lg sm:p-6">
+        <header className="flex items-start justify-between gap-4 border-b border-slate-200 pb-5 dark:border-slate-800">
+          <div>
+            <p className="text-xs font-medium uppercase text-slate-500 dark:text-slate-400">{t.preview}</p>
+            <h2 className="mt-1 text-xl font-semibold">{titles[report]}</h2>
+            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{t.reportPeriod}: 01.05.2024 - 31.05.2024</p>
+          </div>
+          <button type="button" className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700" onClick={onClose} aria-label={t.closePreview} title={t.closePreview}>
+            <X size={18} />
+          </button>
+        </header>
+
+        <div className="py-6">
+          {report === "pdf" ? <PdfPreview t={t} /> : null}
+          {report === "csv" ? <CsvPreview t={t} /> : null}
+          {report === "metrics" ? <MetricsPreview t={t} /> : null}
+        </div>
+
+        <footer className="flex justify-end border-t border-slate-200 pt-5 dark:border-slate-800">
+          <button className="inline-flex h-10 items-center gap-2 rounded-lg bg-slate-950 px-4 text-sm font-medium text-white dark:bg-white dark:text-slate-950">
             <Download size={16} />
             {t.download}
           </button>
-        </article>
-      ))}
+        </footer>
+      </section>
+    </div>
+  );
+}
+
+function PdfPreview({ t }: { t: Record<string, string> }) {
+  return (
+    <div className="space-y-6">
+      <div className="grid gap-3 sm:grid-cols-3">
+        <PreviewMetric label={t.averageLoad} value="2 345 МВт" />
+        <PreviewMetric label={t.peakLoad} value="4 782 МВт" />
+        <PreviewMetric label={t.modelQuality} value="R2 = 0.84" />
+      </div>
+      <PreviewTextSection title={t.reportOverview} text={t.reportSummaryText} />
+      <PreviewTextSection title={t.reportRecommendation} text={t.reportRecommendationText} />
+    </div>
+  );
+}
+
+function CsvPreview({ t }: { t: Record<string, string> }) {
+  const rows = [
+    ["01.05.2024 00:00", "2 438", "1 972", "418", "48"],
+    ["01.05.2024 06:00", "2 180", "2 014", "-624", "-42"],
+    ["01.05.2024 12:00", "2 964", "2 058", "864", "42"],
+    ["01.05.2024 18:00", "4 312", "2 126", "2 148", "38"],
+  ];
+
+  return (
+    <div>
+      <h3 className="font-semibold">{t.componentData}</h3>
+      <div className="mt-4 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+        <table className="w-full min-w-[660px] text-left text-sm">
+          <thead className="bg-slate-50 text-slate-500 dark:bg-slate-950 dark:text-slate-400">
+            <tr>{[t.reportDate, t.sourceSeries, t.trend, t.seasonality, t.residual].map((header) => <th key={header} className="px-4 py-3 font-medium">{header}</th>)}</tr>
+          </thead>
+          <tbody>{rows.map((row) => <tr key={row[0]} className="border-t border-slate-100 dark:border-slate-800">{row.map((cell) => <td key={cell} className="px-4 py-3">{cell}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function MetricsPreview({ t }: { t: Record<string, string> }) {
+  const rows = [
+    ["STL (Additive)", "0.84", "12.3%", t.statusReady],
+    [t.movingAverage, "0.78", "16.9%", t.statusReady],
+    ["ETS", "0.81", "14.2%", t.statusWarning],
+  ];
+
+  return (
+    <div className="space-y-6">
+      <div className="grid gap-3 sm:grid-cols-3">
+        <PreviewMetric label={t.dataCoverage} value="98.7%" />
+        <PreviewMetric label={t.seasonalityStrength} value={t.high} />
+        <PreviewMetric label={t.trendDirection} value="+2.4%" />
+      </div>
+      <div>
+        <h3 className="font-semibold">{t.modelComparison}</h3>
+        <Table headers={[t.model, "R2", "MAPE", t.status]} rows={rows} />
+      </div>
+      <PreviewTextSection title={t.reportConclusion} text={t.reportSummaryText} />
+    </div>
+  );
+}
+
+function PreviewMetric({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="border-l-2 border-ocean bg-slate-50 px-4 py-3 dark:bg-slate-950">
+      <p className="text-xs text-slate-500 dark:text-slate-400">{label}</p>
+      <strong className="mt-1 block text-lg">{value}</strong>
+    </div>
+  );
+}
+
+function PreviewTextSection({ title, text }: { title: string; text: string }) {
+  return (
+    <section>
+      <h3 className="font-semibold">{title}</h3>
+      <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{text}</p>
     </section>
   );
 }
