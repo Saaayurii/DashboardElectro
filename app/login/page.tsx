@@ -52,7 +52,7 @@ export default function LoginPage() {
           </div>
         </section>
 
-        <section className="w-full rounded-lg border border-white/20 bg-white/95 p-6 shadow-2xl backdrop-blur-md dark:border-slate-700/80 dark:bg-slate-900/95 sm:p-8">
+        <section className="w-full rounded-lg border border-white/20 bg-white/95 p-6 text-slate-950 shadow-2xl backdrop-blur-md dark:border-slate-700/80 dark:bg-slate-900/95 dark:text-slate-100 sm:p-8">
         <div className="mb-8 flex items-start justify-between gap-4">
           <div>
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-cyan-700 dark:text-cyan-300">{t.signInEyebrow}</p>
