@@ -16,6 +16,7 @@ Core screens implemented in the app:
 - Time series analysis page
 - STL decomposition page
 - Component visualization page
+- Interactive "one day story" page with a synchronized hourly timeline and component explanation
 - Model comparison page
 - Reports page
 - Settings page with theme controls
@@ -180,6 +181,7 @@ Inside Docker, the app binds to `0.0.0.0` and exposes the configured `PORT`.
 | `/dashboard/analysis` | Time series analysis |
 | `/dashboard/decomposition` | STL decomposition dashboard |
 | `/dashboard/visualization` | Component charts |
+| `/dashboard/day-story` | Interactive hourly load walkthrough |
 | `/dashboard/models` | Model comparison |
 | `/dashboard/reports` | Report export cards |
 | `/dashboard/settings` | Theme and app settings |
