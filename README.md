@@ -35,6 +35,7 @@ Core screens implemented in the app:
 | Charts | Recharts |
 | Icons | Lucide React |
 | Containerization | Docker, Docker Compose |
+| Offline support | Web App Manifest, native Service Worker |
 
 ## Features
 
@@ -50,6 +51,9 @@ Core screens implemented in the app:
 - Responsive KPI cards, charts, tables, and panels
 - Line, area, bar, composed, pie, and radar chart views
 - SEO metadata, favicon, web app manifest, robots, sitemap, and Open Graph preview
+- Installable PWA with a network-first navigation strategy and offline fallback
+- Server-provided initial decomposition data for first render, with TanStack Query hydration
+- Deferred overview chart chunk via `next/dynamic`
 - Docker-ready standalone Next.js build
 
 ## Demo Credentials
@@ -142,6 +146,12 @@ npm run typecheck
 Runs the native TypeScript checker (`tsgo`). The stable `tsc` fallback is available as `npm run typecheck:tsc`.
 
 React Compiler is enabled through `experimental.reactCompiler` in `next.config.ts` and is applied during Next.js builds.
+
+## PWA and Performance
+
+The application provides its own lightweight service worker at `public/sw.js`; no runtime PWA package is needed. In production it is registered after the page loads and caches static Next.js assets, icons, the manifest, and an offline screen. HTML navigation stays network-first, so protected routes and current application content are not served stale.
+
+The dashboard routes render with deterministic decomposition data supplied by the server. TanStack Query receives this value as `initialData`, avoiding a duplicate browser request during hydration. The overview line chart is loaded with `next/dynamic` only after the dashboard client bundle has started, which keeps Recharts out of the initial overview chunk.
 
 ## Docker
 

@@ -22,21 +22,17 @@ import {
   YAxis,
 } from "recharts";
 import { fetchDecomposition } from "@/lib/api";
+import { MiniChart } from "@/components/charts/mini-chart";
+import { lineColors } from "@/lib/chart-colors";
 import { dictionaries } from "@/lib/i18n";
 import { useAppStore } from "@/lib/store";
 import type { DictionaryKey } from "@/lib/i18n";
+import type { DecompositionResponse } from "@/lib/types";
 
-export const lineColors = {
-  source: "#2563eb",
-  trend: "#16a34a",
-  seasonality: "#7c3aed",
-  residual: "#0891b2",
-};
-
-export function DecompositionView() {
+export function DecompositionView({ initialData }: { initialData: DecompositionResponse }) {
   const locale = useAppStore((state) => state.locale);
   const t = dictionaries[locale];
-  const { data, isLoading } = useQuery({ queryKey: ["decomposition"], queryFn: fetchDecomposition });
+  const { data, isLoading } = useQuery({ queryKey: ["decomposition"], queryFn: fetchDecomposition, initialData, staleTime: 60_000 });
   const varianceData = [
     { name: t.trend, value: 52, color: lineColors.trend },
     { name: t.seasonality, value: 31, color: lineColors.seasonality },
@@ -266,34 +262,6 @@ function ChartCard({ title, height, children }: { title: string; height: string;
     <article className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
       <h3 className="mb-3 text-sm font-semibold">{title}</h3>
       <div className={height}>{children}</div>
-    </article>
-  );
-}
-
-export function MiniChart({
-  title,
-  data,
-  dataKey,
-  color,
-}: {
-  title: string;
-  data: Array<Record<string, string | number>>;
-  dataKey: string;
-  color: string;
-}) {
-  return (
-    <article className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-      <h3 className="mb-3 text-sm font-semibold">{title}</h3>
-      <div className="h-36">
-        <ResponsiveContainer width="100%" height="100%">
-          <ReLineChart data={data}>
-            <XAxis dataKey="date" hide />
-            <YAxis hide />
-            <Tooltip contentStyle={{ borderRadius: 8, border: "1px solid #e2e8f0", color: "#0f172a" }} />
-            <Line type="monotone" dataKey={dataKey} stroke={color} strokeWidth={2} dot={false} />
-          </ReLineChart>
-        </ResponsiveContainer>
-      </div>
     </article>
   );
 }

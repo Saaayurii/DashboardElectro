@@ -11,6 +11,11 @@ export const metadata: Metadata = {
   description:
     "Private Next.js dashboard for decomposition of aggregated electric grid load time series into trend, seasonality, and residual components.",
   applicationName: "Energy Analytics Dashboard",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "ЭнергоАналитика",
+  },
   keywords: [
     "energy analytics",
     "electric grid",

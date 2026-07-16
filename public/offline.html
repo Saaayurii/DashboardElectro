@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#071322" />
+    <title>ЭнергоАналитика - Нет подключения</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #071322; color: #f8fafc; font: 16px/1.5 Arial, sans-serif; }
+      main { width: min(100%, 460px); padding: 32px; border: 1px solid #334155; border-radius: 12px; background: #0f1d32; box-shadow: 0 24px 56px rgba(0, 0, 0, .25); }
+      .mark { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 8px; background: #2563eb; font-size: 24px; }
+      h1 { margin: 22px 0 10px; font-size: 24px; }
+      p { margin: 0; color: #b8c5d9; }
+      button { margin-top: 24px; border: 0; border-radius: 8px; padding: 11px 16px; background: #f8fafc; color: #0f172a; font: inherit; font-weight: 700; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="mark">&#9889;</div>
+      <h1>Нет подключения к сети</h1>
+      <p>Проверьте интернет-соединение и обновите страницу. Ранее загруженные статические ресурсы доступны офлайн.</p>
+      <button type="button" onclick="location.reload()">Повторить</button>
+    </main>
+  </body>
+</html>

@@ -2,14 +2,14 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Energy Analytics Dashboard",
-    short_name: "Energy Analytics",
-    description: "Electric grid load time series decomposition dashboard.",
-    start_url: "/login",
+    name: "ЭнергоАналитика - Декомпозиция нагрузки электросети",
+    short_name: "ЭнергоАналитика",
+    description: "Аналитика и декомпозиция временного ряда нагрузки электрической сети.",
+    start_url: "/dashboard",
     scope: "/",
     display: "standalone",
-    background_color: "#f6f8fb",
-    theme_color: "#0f172a",
+    background_color: "#071322",
+    theme_color: "#071322",
     icons: [
       {
         src: "/icon.svg",

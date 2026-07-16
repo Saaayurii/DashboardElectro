@@ -7,14 +7,15 @@ import {
   AreaLoadChart,
   ComponentBarChart,
   ComponentPieChart,
-  MiniChart,
   ModelFitChart,
-  lineColors,
 } from "@/components/decomposition-view";
+import { MiniChart } from "@/components/charts/mini-chart";
+import { lineColors } from "@/lib/chart-colors";
 import { fetchDecomposition } from "@/lib/api";
 import { dictionaries } from "@/lib/i18n";
 import { useAppStore } from "@/lib/store";
 import type { DictionaryKey } from "@/lib/i18n";
+import type { DecompositionResponse } from "@/lib/types";
 import { PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart, ResponsiveContainer, Tooltip } from "recharts";
 
 type PageKind = "data" | "analysis" | "visualization" | "models" | "reports" | "settings";
@@ -28,11 +29,11 @@ const pageCopy: Record<PageKind, { title: DictionaryKey; subtitle: DictionaryKey
   settings: { title: "settingsTitle", subtitle: "settingsSubtitle" },
 };
 
-export function DashboardUtilityPage({ kind }: { kind: PageKind }) {
+export function DashboardUtilityPage({ kind, initialData }: { kind: PageKind; initialData: DecompositionResponse }) {
   const locale = useAppStore((state) => state.locale);
   const { theme, setTheme } = useAppStore();
   const t = dictionaries[locale];
-  const { data } = useQuery({ queryKey: ["decomposition"], queryFn: fetchDecomposition });
+  const { data } = useQuery({ queryKey: ["decomposition"], queryFn: fetchDecomposition, initialData, staleTime: 60_000 });
   const copy = pageCopy[kind];
 
   return (

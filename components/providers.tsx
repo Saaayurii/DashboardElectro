@@ -2,6 +2,7 @@
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useMemo } from "react";
+import { ServiceWorkerRegistration } from "@/components/service-worker-registration";
 import { useAppStore } from "@/lib/store";
 
 export function Providers({ children }: { children: React.ReactNode }) {
@@ -12,5 +13,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
     document.documentElement.classList.toggle("dark", theme === "dark");
   }, [theme]);
 
-  return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+  return (
+    <QueryClientProvider client={queryClient}>
+      <ServiceWorkerRegistration />
+      {children}
+    </QueryClientProvider>
+  );
 }
