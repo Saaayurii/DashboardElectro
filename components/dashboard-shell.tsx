@@ -45,6 +45,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const { locale, theme, user, sidebarCollapsed, setLocale, setTheme, setUser, setSidebarCollapsed } = useAppStore();
   const t = dictionaries[locale];
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [sidebarHovered, setSidebarHovered] = useState(false);
+  const sidebarExpanded = !sidebarCollapsed || sidebarHovered;
 
   useEffect(() => {
     document.title = t.siteTitle;
@@ -75,19 +77,23 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     <main className="min-h-screen bg-slate-100 text-slate-950 dark:bg-slate-950 dark:text-slate-100">
       <div
         className="grid min-h-screen grid-cols-1 transition-[grid-template-columns] lg:grid-cols-[var(--sidebar-width)_1fr]"
-        style={{ "--sidebar-width": sidebarCollapsed ? "88px" : "260px" } as React.CSSProperties}
+        style={{ "--sidebar-width": sidebarExpanded ? "260px" : "88px" } as React.CSSProperties}
       >
-        <aside className="hidden overflow-hidden border-r border-slate-200 bg-slate-950 text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:self-start lg:flex-col dark:border-slate-800">
-          <div className={`flex h-20 shrink-0 items-center ${sidebarCollapsed ? "justify-center px-3" : "px-5"}`}>
+        <aside
+          className="hidden overflow-hidden border-r border-slate-200 bg-slate-950 text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:self-start lg:flex-col dark:border-slate-800"
+          onMouseEnter={() => sidebarCollapsed && setSidebarHovered(true)}
+          onMouseLeave={() => setSidebarHovered(false)}
+        >
+          <div className={`flex h-20 shrink-0 items-center ${sidebarExpanded ? "px-5" : "justify-center px-3"}`}>
             <Link href="/dashboard" className="flex min-w-0 items-center gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/10">
                 <Zap size={20} />
               </span>
-              {!sidebarCollapsed ? <strong className="truncate">{t.appName}</strong> : null}
+              {sidebarExpanded ? <strong className="truncate">{t.appName}</strong> : null}
             </Link>
           </div>
 
-          <nav className={`min-h-0 flex-1 space-y-1 overflow-y-auto ${sidebarCollapsed ? "px-3" : "px-4"}`}>
+          <nav className={`min-h-0 flex-1 space-y-1 overflow-y-auto ${sidebarExpanded ? "px-4" : "px-3"}`}>
             {nav.map((item) => {
               const Icon = item.icon;
               const active = pathname === item.href;
@@ -98,19 +104,22 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                   title={t[item.key]}
                   className={`flex w-full items-center gap-3 rounded-lg px-3 py-3 text-sm transition ${
                     active ? "bg-white/10 text-white" : "text-slate-300 hover:bg-white/10 hover:text-white"
-                  } ${sidebarCollapsed ? "justify-center" : "text-left"}`}
+                  } ${sidebarExpanded ? "text-left" : "justify-center"}`}
                 >
                   <Icon size={18} className="shrink-0" />
-                  {!sidebarCollapsed ? <span className="truncate">{t[item.key]}</span> : null}
+                  {sidebarExpanded ? <span className="truncate">{t[item.key]}</span> : null}
                 </Link>
               );
             })}
           </nav>
 
-          <div className={`shrink-0 ${sidebarCollapsed ? "px-3 pb-2" : "px-4 pb-2"}`}>
+          <div className={`shrink-0 ${sidebarExpanded ? "px-4 pb-2" : "px-3 pb-2"}`}>
             <button
               className={`flex h-10 w-full items-center rounded-lg text-sm text-slate-300 transition hover:bg-white/10 hover:text-white ${sidebarCollapsed ? "justify-center" : "gap-3 px-3"}`}
-              onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+              onClick={() => {
+                setSidebarCollapsed(!sidebarCollapsed);
+                setSidebarHovered(false);
+              }}
               aria-label={sidebarCollapsed ? t.expandMenu : t.collapseMenu}
               title={sidebarCollapsed ? t.expandMenu : t.collapseMenu}
             >
@@ -119,21 +128,21 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             </button>
           </div>
 
-          <div className={`m-4 shrink-0 rounded-lg border border-white/10 ${sidebarCollapsed ? "p-2" : "p-4"}`}>
-            {!sidebarCollapsed ? (
+          <div className={`m-4 shrink-0 rounded-lg border border-white/10 ${sidebarExpanded ? "p-4" : "p-2"}`}>
+            {sidebarExpanded ? (
               <>
                 <p className="text-sm font-medium">{user?.name ?? t.demoUser}</p>
                 <p className="text-xs text-slate-400">{user?.role ?? t.analyst}</p>
               </>
             ) : null}
             <button
-              className={`mt-3 flex items-center gap-2 rounded-lg text-sm text-slate-300 hover:text-white ${sidebarCollapsed ? "mx-auto h-9 w-9 justify-center" : ""}`}
+              className={`mt-3 flex items-center gap-2 rounded-lg text-sm text-slate-300 hover:text-white ${sidebarExpanded ? "" : "mx-auto h-9 w-9 justify-center"}`}
               onClick={logout}
               title={t.logout}
               aria-label={t.logout}
             >
               <LogOut size={16} />
-              {!sidebarCollapsed ? t.logout : null}
+              {sidebarExpanded ? t.logout : null}
             </button>
           </div>
         </aside>
