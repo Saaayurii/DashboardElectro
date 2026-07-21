@@ -56,6 +56,7 @@ Core screens implemented in the app:
 - Server-provided initial decomposition data for first render, with TanStack Query hydration
 - Deferred overview chart chunk via `next/dynamic`
 - App Router error boundaries, loading skeletons, and 404 views for global and dashboard scopes
+- MAX messenger notifications for test and anomaly events
 - Docker-ready standalone Next.js build
 
 ## Demo Credentials
@@ -97,6 +98,9 @@ next dev --turbo
 | `NEXT_PUBLIC_SITE_URL` | `http://127.0.0.1:3000` | Canonical URL used for metadata, sitemap, robots, and Open Graph |
 | `DEMO_AUTH_EMAIL` | `demo@energy.local` | Demo login email |
 | `DEMO_AUTH_PASSWORD` | `demo123` | Demo login password |
+| `MAX_BOT_TOKEN` | empty | Secret token of the MAX chatbot |
+| `MAX_CHAT_ID` | empty | MAX group chat or channel identifier for alerts |
+| `MAX_USER_ID` | empty | MAX user identifier; used when `MAX_CHAT_ID` is empty |
 
 Example:
 
@@ -107,6 +111,9 @@ NEXT_PUBLIC_API_BASE_URL=
 NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3000
 DEMO_AUTH_EMAIL=demo@energy.local
 DEMO_AUTH_PASSWORD=demo123
+MAX_BOT_TOKEN=
+MAX_CHAT_ID=
+MAX_USER_ID=
 ```
 
 ## Scripts

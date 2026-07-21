@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { BarChart3, CheckCircle2, Download, Eye, FileSpreadsheet, FileText, Gauge, Play, Settings2, SlidersHorizontal, UploadCloud, X } from "lucide-react";
+import { BarChart3, BellRing, CheckCircle2, Download, Eye, FileSpreadsheet, FileText, Gauge, Play, Send, Settings2, SlidersHorizontal, UploadCloud, X } from "lucide-react";
 import {
   AreaLoadChart,
   ComponentBarChart,
@@ -337,7 +337,48 @@ function SettingsPage({
         </div>
       </article>
       <SidePanel title={t.settings} items={[t.defaultIntervalHourly, t.languageRuEn, t.modelStl, t.privateRouteEnabled]} />
+      <div className="xl:col-span-2">
+        <MaxNotificationSettings t={t} />
+      </div>
     </section>
+  );
+}
+
+function MaxNotificationSettings({ t }: { t: Record<string, string> }) {
+  const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
+
+  async function sendTest() {
+    setStatus("sending");
+
+    try {
+      const response = await fetch("/api/notifications/max", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: "test" }),
+      });
+
+      if (!response.ok) throw new Error("MAX notification failed");
+      setStatus("success");
+    } catch {
+      setStatus("error");
+    }
+  }
+
+  return (
+    <article className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <div className="flex items-center gap-2 text-ocean"><BellRing size={20} /><h2 className="font-semibold text-slate-950 dark:text-slate-100">{t.maxNotifications}</h2></div>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-400">{t.maxNotificationsDescription}</p>
+        </div>
+        <button type="button" onClick={sendTest} disabled={status === "sending"} className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-slate-950 px-4 text-sm font-medium text-white disabled:opacity-60 dark:bg-white dark:text-slate-950">
+          <Send size={16} />
+          {status === "sending" ? t.maxSending : t.maxTestNotification}
+        </button>
+      </div>
+      {status === "success" ? <p className="mt-4 text-sm text-mint">{t.maxNotificationSent}</p> : null}
+      {status === "error" ? <p className="mt-4 text-sm text-rose-600 dark:text-rose-300">{t.maxNotificationError}</p> : null}
+    </article>
   );
 }
 

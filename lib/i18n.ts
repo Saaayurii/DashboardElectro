@@ -160,6 +160,13 @@ export const dictionaries = {
     mapeMetric: "MAPE",
     residualsMetric: "Остатки",
     modelScoreRadar: "Радар оценки моделей",
+    maxNotifications: "Оповещения в MAX",
+    maxNotificationsDescription: "Отправляйте тестовые сообщения и уведомления об аномалиях в чат или личный диалог с ботом MAX.",
+    maxTestNotification: "Отправить тест",
+    maxSendAnomaly: "Отправить аномалию в MAX",
+    maxSending: "Отправка...",
+    maxNotificationSent: "Оповещение отправлено в MAX.",
+    maxNotificationError: "Не удалось отправить. Проверьте MAX_BOT_TOKEN и MAX_CHAT_ID или MAX_USER_ID на сервере.",
   },
   en: {
     appName: "Energy Analytics",
@@ -320,6 +327,13 @@ export const dictionaries = {
     mapeMetric: "MAPE",
     residualsMetric: "Residuals",
     modelScoreRadar: "Model score radar",
+    maxNotifications: "MAX notifications",
+    maxNotificationsDescription: "Send test messages and anomaly alerts to a MAX bot chat or direct conversation.",
+    maxTestNotification: "Send test",
+    maxSendAnomaly: "Send anomaly to MAX",
+    maxSending: "Sending...",
+    maxNotificationSent: "Notification sent to MAX.",
+    maxNotificationError: "Unable to send. Check MAX_BOT_TOKEN and MAX_CHAT_ID or MAX_USER_ID on the server.",
   },
 } satisfies Record<Locale, Record<string, string>>;
 

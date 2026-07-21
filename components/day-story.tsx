@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, CircleAlert, Clock3, Sparkles, TrendingUp } from "lucide-react";
+import { BellRing, ChevronLeft, ChevronRight, CircleAlert, Clock3, Send, Sparkles, TrendingUp } from "lucide-react";
 import { CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { lineColors } from "@/lib/chart-colors";
 import { dictionaries } from "@/lib/i18n";
@@ -14,6 +14,7 @@ export function DayStory({ data }: { data: DayStoryPoint[] }) {
   const locale = useAppStore((state) => state.locale);
   const t = dictionaries[locale];
   const [selectedHour, setSelectedHour] = useState(19);
+  const [notificationStatus, setNotificationStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
   const point = data[selectedHour];
   const isAnomaly = Math.abs(point.residual) >= 180;
   const insight = useMemo(() => {
@@ -29,6 +30,21 @@ export function DayStory({ data }: { data: DayStoryPoint[] }) {
     { label: t.seasonality, value: point.seasonality, color: lineColors.seasonality, description: t.dayStorySeasonalityHint },
     { label: t.residual, value: point.residual, color: lineColors.residual, description: t.dayStoryResidualHint },
   ];
+
+  async function notifyAboutAnomaly() {
+    setNotificationStatus("sending");
+    try {
+      const response = await fetch("/api/notifications/max", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: "anomaly", time: point.time, load: point.source, residual: point.residual }),
+      });
+      if (!response.ok) throw new Error("MAX notification failed");
+      setNotificationStatus("success");
+    } catch {
+      setNotificationStatus("error");
+    }
+  }
 
   return (
     <>
@@ -101,6 +117,16 @@ export function DayStory({ data }: { data: DayStoryPoint[] }) {
           <h2 className="font-semibold">{t.dayStoryExplanation}</h2>
           <p className="mt-3 text-lg font-medium">{insight}</p>
           <p className="mt-3 text-sm leading-6 text-slate-500 dark:text-slate-400">{isAnomaly ? t.dayStoryAnomalyDescription : t.dayStoryNormalDescription}</p>
+          {isAnomaly ? (
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <button type="button" onClick={notifyAboutAnomaly} disabled={notificationStatus === "sending"} className="inline-flex h-10 items-center gap-2 rounded-lg bg-slate-950 px-4 text-sm font-medium text-white disabled:opacity-60 dark:bg-white dark:text-slate-950">
+                {notificationStatus === "sending" ? <Send size={16} /> : <BellRing size={16} />}
+                {notificationStatus === "sending" ? t.maxSending : t.maxSendAnomaly}
+              </button>
+              {notificationStatus === "success" ? <span className="text-sm text-mint">{t.maxNotificationSent}</span> : null}
+              {notificationStatus === "error" ? <span className="text-sm text-rose-600 dark:text-rose-300">{t.maxNotificationError}</span> : null}
+            </div>
+          ) : null}
         </article>
         <aside className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <h2 className="font-semibold">{t.dayStoryKeyMoments}</h2>
