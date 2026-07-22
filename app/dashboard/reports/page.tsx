@@ -1,6 +1,5 @@
-import { DashboardUtilityPage } from "@/components/dashboard-pages";
-import { getDecompositionData } from "@/lib/decomposition-data";
+import { NilmWorkspace } from "@/components/nilm-workspace";
 
 export default function ReportsPage() {
-  return <DashboardUtilityPage kind="reports" initialData={getDecompositionData()} />;
+  return <NilmWorkspace view="exports" />;
 }

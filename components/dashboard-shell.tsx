@@ -19,6 +19,7 @@ import {
   PieChart,
   SlidersHorizontal,
   Settings,
+  ShieldAlert,
   Sun,
   X,
   Zap,
@@ -35,6 +36,7 @@ const nav: Array<{ key: DictionaryKey; href: string; icon: React.ElementType }> 
   { key: "visualization", href: "/dashboard/visualization", icon: LineChart },
   { key: "dayStory", href: "/dashboard/day-story", icon: SlidersHorizontal },
   { key: "models", href: "/dashboard/models", icon: PieChart },
+  { key: "mining", href: "/dashboard/mining", icon: ShieldAlert },
   { key: "reports", href: "/dashboard/reports", icon: Gauge },
   { key: "settings", href: "/dashboard/settings", icon: Settings },
 ];

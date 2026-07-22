@@ -1,6 +1,5 @@
-import { DecompositionView } from "@/components/decomposition-view";
-import { getDecompositionData } from "@/lib/decomposition-data";
+import { NilmWorkspace } from "@/components/nilm-workspace";
 
 export default function DecompositionPage() {
-  return <DecompositionView initialData={getDecompositionData()} />;
+  return <NilmWorkspace view="inference" />;
 }

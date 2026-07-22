@@ -1,8 +1,8 @@
-# Energy Analytics Dashboard
+# NILM Energy Analytics Dashboard
 
-Dashboard for decomposing an aggregated electric grid load time series into trend, seasonality, and residual components.
+Frontend for the `lithium91/nilm_decomp` FastAPI service. It trains and operates a weak-supervision NILM model that decomposes aggregate electrical power into individual appliance power curves.
 
-The project is built as a private analytical workspace: a user signs in with demo credentials, opens the dashboard, navigates between analysis sections, switches language and theme, and reviews synthetic STL-style decomposition data on Recharts visualizations.
+The project is built as a private analytical workspace: a user signs in with demo credentials, selects server-side CSV datasets, configures nominal appliance powers, trains a NILM model, runs inference and mining-detection scenarios, and downloads generated CSV results.
 
 ## Preview
 
@@ -13,12 +13,13 @@ Core screens implemented in the app:
 - Collapsible sidebar navigation
 - Overview page with operational metrics
 - Data loading page
-- Time series analysis page
-- STL decomposition page
-- Component visualization page
+- Server-side CSV dataset catalog
+- NILM training with nominal appliance powers
+- Appliance-level inference and predicted power curves
+- Model metrics, loss curve, and actual-vs-reconstructed balance
+- GPU/ASIC mining-detection scenario
 - Interactive "one day story" page with a synchronized hourly timeline and component explanation
-- Model comparison page
-- Reports page
+- Generated CSV export flow
 - Settings page with theme controls
 
 ## Tech Stack
@@ -48,9 +49,8 @@ Core screens implemented in the app:
 - Persisted UI settings through Zustand
 - Collapsible desktop sidebar
 - Mobile icon navigation
-- Synthetic decomposition API for local development
-- Responsive KPI cards, charts, tables, and panels
-- Line, area, bar, composed, pie, and radar chart views
+- Next.js server proxy for the external NILM API, avoiding browser CORS coupling
+- Responsive KPI cards, forms, training, balance, appliance, and mining charts
 - SEO metadata, favicon, web app manifest, robots, sitemap, and Open Graph preview
 - Installable PWA with a network-first navigation strategy and offline fallback
 - Server-provided initial decomposition data for first render, with TanStack Query hydration
@@ -94,7 +94,7 @@ next dev --turbo
 | --- | --- | --- |
 | `PORT` | `3000` | Local or container port for the Next.js server |
 | `APP_HOST` | `127.0.0.1` | Host used by local `npm run dev` and `npm run start` |
-| `NEXT_PUBLIC_API_BASE_URL` | empty | Optional public API base URL for Axios |
+| `NILM_API_BASE_URL` | `http://127.0.0.1:8000` | Base URL of separately deployed `nilm_decomp` FastAPI service |
 | `NEXT_PUBLIC_SITE_URL` | `http://127.0.0.1:3000` | Canonical URL used for metadata, sitemap, robots, and Open Graph |
 | `DEMO_AUTH_EMAIL` | `demo@energy.local` | Demo login email |
 | `DEMO_AUTH_PASSWORD` | `demo123` | Demo login password |
@@ -107,7 +107,7 @@ Example:
 ```env
 PORT=3000
 APP_HOST=127.0.0.1
-NEXT_PUBLIC_API_BASE_URL=
+NILM_API_BASE_URL=http://127.0.0.1:8000
 NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3000
 DEMO_AUTH_EMAIL=demo@energy.local
 DEMO_AUTH_PASSWORD=demo123
@@ -160,7 +160,7 @@ React Compiler is enabled through `experimental.reactCompiler` in `next.config.t
 
 The application provides its own lightweight service worker at `public/sw.js`; no runtime PWA package is needed. In production it is registered after the page loads and caches static Next.js assets, icons, the manifest, and an offline screen. HTML navigation stays network-first, so protected routes and current application content are not served stale.
 
-The dashboard routes render with deterministic decomposition data supplied by the server. TanStack Query receives this value as `initialData`, avoiding a duplicate browser request during hydration. The overview line chart is loaded with `next/dynamic` only after the dashboard client bundle has started, which keeps Recharts out of the initial overview chunk.
+The NILM frontend calls the external FastAPI service through the server-side `/api/nilm/*` proxy. The Python backend runs independently and owns TensorFlow training, CSV validation, model artifacts, generated CSV buffers, and temporary download links.
 
 ## Docker
 
@@ -184,13 +184,14 @@ Inside Docker, the app binds to `0.0.0.0` and exposes the configured `PORT`.
 | --- | --- |
 | `/login` | Demo sign-in page |
 | `/dashboard` | Operational overview |
-| `/dashboard/data` | Data loading and validation |
-| `/dashboard/analysis` | Time series analysis |
-| `/dashboard/decomposition` | STL decomposition dashboard |
-| `/dashboard/visualization` | Component charts |
+| `/dashboard/data` | Server-side CSV datasets |
+| `/dashboard/analysis` | NILM model training |
+| `/dashboard/decomposition` | Appliance-level inference |
+| `/dashboard/visualization` | Training and balance charts |
 | `/dashboard/day-story` | Interactive hourly load walkthrough |
-| `/dashboard/models` | Model comparison |
-| `/dashboard/reports` | Report export cards |
+| `/dashboard/models` | Saved NILM model details |
+| `/dashboard/mining` | GPU/ASIC mining detection |
+| `/dashboard/reports` | Generated CSV export guide |
 | `/dashboard/settings` | Theme and app settings |
 
 Unauthenticated users are redirected from `/dashboard/*` to `/login`.
@@ -223,17 +224,16 @@ Response:
 }
 ```
 
-### `GET /api/decomposition`
+### `GET` / `POST /api/nilm/*`
 
-Returns synthetic decomposition data:
+The frontend provides a server-side pass-through to the separately deployed NILM backend without exposing `NILM_API_BASE_URL` in the browser:
 
-- source load series
-- trend component
-- seasonality component
-- residual component
-- model metrics
-
-The data is generated locally and is suitable for UI development without an external backend.
+- `GET /api/nilm/api/v1/datasets`
+- `POST /api/nilm/api/v1/model/train`
+- `GET /api/nilm/api/v1/model`
+- `POST /api/nilm/api/v1/model/inference`
+- `POST /api/nilm/api/v1/model/mining-detection`
+- `GET /api/nilm/api/v1/downloads/{id}`
 
 ## Project Structure
 
@@ -241,7 +241,7 @@ The data is generated locally and is suitable for UI development without an exte
 app/
   api/
     auth/login/
-    decomposition/
+    nilm/[...path]/
   dashboard/
     analysis/
     data/
@@ -252,7 +252,9 @@ app/
     visualization/
   login/
 components/
-  dashboard-pages.tsx
+  nilm-workspace.tsx
+  nilm-charts.tsx
+  nilm-overview.tsx
   dashboard-shell.tsx
   decomposition-view.tsx
   providers.tsx
@@ -271,9 +273,10 @@ docker-compose.yml
 - `components/providers.tsx` wires TanStack Query and applies the persisted theme class.
 - `components/dashboard-shell.tsx` owns the dashboard layout, sidebar, mobile navigation, language switcher, theme switcher, and logout action.
 - `lib/store.ts` stores user state, locale, theme, and sidebar collapse state with Zustand persistence.
-- `lib/api.ts` centralizes Axios calls.
+- `app/api/nilm/[...path]/route.ts` forwards API and CSV download requests to the independently deployed FastAPI service.
+- `lib/api.ts` centralizes the typed NILM API calls.
 - `middleware.ts` protects private dashboard routes using the `energy_auth` cookie.
-- `app/api/decomposition/route.ts` generates deterministic synthetic series data for charts.
+- `nilm_decomp` owns data validation, TensorFlow training, artifacts, generated CSV buffers, and download TTL.
 
 ## Troubleshooting
 
@@ -305,12 +308,22 @@ APP_HOST=127.0.0.1
 
 Then restart the dev server.
 
+### NILM API unavailable
+
+Set `NILM_API_BASE_URL` to the public base URL of `nilm_decomp`, without appending `/api/v1`:
+
+```env
+NILM_API_BASE_URL=https://nilm-api.example.ru
+```
+
+The frontend uses `/api/nilm/*` as a server-side proxy, so the FastAPI service does not need browser CORS configuration.
+
 ## Production Checklist
 
 Before using this as a real production application:
 
 - Replace demo auth with a real auth provider.
-- Move decomposition logic to a backend service or data pipeline.
-- Add real dataset upload and validation.
+- Configure `NILM_API_BASE_URL` for the separately deployed backend.
+- Replace demo auth with production auth before exposing training endpoints.
 - Add tests for auth middleware, API responses, and chart pages.
 - Configure CI for `npm run build`.

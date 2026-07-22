@@ -29,11 +29,11 @@ const pageCopy: Record<PageKind, { title: DictionaryKey; subtitle: DictionaryKey
   settings: { title: "settingsTitle", subtitle: "settingsSubtitle" },
 };
 
-export function DashboardUtilityPage({ kind, initialData }: { kind: PageKind; initialData: DecompositionResponse }) {
+export function DashboardUtilityPage({ kind, initialData }: { kind: PageKind; initialData?: DecompositionResponse }) {
   const locale = useAppStore((state) => state.locale);
   const { theme, setTheme } = useAppStore();
   const t = dictionaries[locale];
-  const { data } = useQuery({ queryKey: ["decomposition"], queryFn: fetchDecomposition, initialData, staleTime: 60_000 });
+  const { data } = useQuery({ queryKey: ["decomposition"], queryFn: fetchDecomposition, initialData, staleTime: 60_000, enabled: kind !== "settings" });
   const copy = pageCopy[kind];
 
   return (

@@ -1,6 +1,5 @@
-import { DashboardOverview } from "@/components/dashboard-overview";
-import { getDecompositionData } from "@/lib/decomposition-data";
+import { NilmOverview } from "@/components/nilm-overview";
 
 export default function DashboardPage() {
-  return <DashboardOverview initialData={getDecompositionData()} />;
+  return <NilmOverview />;
 }
