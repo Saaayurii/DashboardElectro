@@ -2,7 +2,7 @@
 
 import { Area, AreaChart, CartesianGrid, Cell, Legend, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { lineColors } from "@/lib/chart-colors";
-import type { NilmBalanceCurve, NilmInferenceResponse, NilmMiningResponse, NilmTrainingCurve } from "@/lib/types";
+import type { NilmBalanceCurve, NilmInferenceSeries, NilmMiningResponse, NilmTrainingCurve } from "@/lib/types";
 
 const colors = [lineColors.source, lineColors.trend, lineColors.seasonality, lineColors.residual, "#f59e0b", "#db2777"];
 
@@ -22,7 +22,7 @@ export function BalanceChart({ title, curve, actualLabel, reconstructedLabel }: 
   return <ChartShell title={title}><ResponsiveContainer width="100%" height="100%"><LineChart data={data}><CartesianGrid strokeDasharray="3 3" stroke="currentColor" opacity={0.12} /><XAxis dataKey="point" tickLine={false} axisLine={false} fontSize={12} /><YAxis tickLine={false} axisLine={false} fontSize={12} /><Tooltip contentStyle={tooltipStyle} /><Legend /><Line type="monotone" dataKey="actual" name={actualLabel} stroke={lineColors.source} strokeWidth={2} dot={false} /><Line type="monotone" dataKey="reconstructed" name={reconstructedLabel} stroke={lineColors.trend} strokeWidth={2} dot={false} /></LineChart></ResponsiveContainer></ChartShell>;
 }
 
-export function InferenceChart({ title, data }: { title: string; data: NilmInferenceResponse }) {
+export function InferenceChart({ title, data }: { title: string; data: NilmInferenceSeries }) {
   const chartData = data.points.map((point, index) => Object.fromEntries([["point", point], ["time", data.datetime[index]], ["aggregate", data.aggregate_power_w[index]], ...Object.entries(data.appliance_power_w).map(([name, values]) => [name, values[index]])]));
   return <ChartShell title={title}><ResponsiveContainer width="100%" height="100%"><LineChart data={chartData}><CartesianGrid strokeDasharray="3 3" stroke="currentColor" opacity={0.12} /><XAxis dataKey="point" tickLine={false} axisLine={false} fontSize={12} /><YAxis tickLine={false} axisLine={false} fontSize={12} /><Tooltip contentStyle={tooltipStyle} labelFormatter={(_, payload) => payload[0]?.payload?.time ?? ""} /><Legend /><Line type="monotone" dataKey="aggregate" name="Суммарная мощность" stroke="#0f172a" strokeWidth={2.5} dot={false} />{Object.keys(data.appliance_power_w).map((name, index) => <Line key={name} type="monotone" dataKey={name} name={name} stroke={colors[index % colors.length]} strokeWidth={1.8} dot={false} />)}</LineChart></ResponsiveContainer></ChartShell>;
 }

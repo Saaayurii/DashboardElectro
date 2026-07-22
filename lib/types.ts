@@ -58,12 +58,32 @@ export type NilmModelInfo = {
   epochs_completed: number;
 };
 
-export type NilmInferenceResponse = {
-  download_url: string;
+export type NilmInferenceSeries = {
   points: number[];
   datetime: string[];
   aggregate_power_w: number[];
   appliance_power_w: Record<string, number[]>;
+};
+
+export type NilmInferenceResponse = NilmInferenceSeries & {
+  download_url: string;
+};
+
+export type NilmRealInferenceResponse = NilmInferenceSeries & {
+  dataset_name: string;
+  pie_chart: {
+    labels: string[];
+    values_percent: number[];
+    values_energy_w_sum: number[];
+  };
+};
+
+export type NilmUploadResponse = {
+  filename: string;
+  rows: number;
+  columns: number;
+  uploaded_at: string;
+  success: boolean;
 };
 
 export type NilmMiningResponse = {

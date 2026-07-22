@@ -233,9 +233,11 @@ Response:
 The frontend provides a server-side pass-through to the separately deployed NILM backend without exposing `NILM_API_BASE_URL` in the browser:
 
 - `GET /api/nilm/api/v1/datasets`
+- `POST /api/nilm/api/v1/datasets/upload` - multipart CSV upload with the `file` field
 - `POST /api/nilm/api/v1/model/train`
 - `GET /api/nilm/api/v1/model`
 - `POST /api/nilm/api/v1/model/inference`
+- `POST /api/nilm/api/v1/model/inference-real`
 - `POST /api/nilm/api/v1/model/mining-detection`
 - `GET /api/nilm/api/v1/downloads/{id}`
 

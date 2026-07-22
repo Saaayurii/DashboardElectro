@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, CheckCircle2, Database, Download, LoaderCircle, Play, Plus, RefreshCw, Sparkles, Trash2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Database, Download, LoaderCircle, Play, Plus, RefreshCw, Sparkles, Trash2, Upload } from "lucide-react";
 import { BalanceChart, InferenceChart, MiningCharts, TrainingCurveChart } from "@/components/nilm-charts";
-import { fetchNilmDatasets, fetchNilmModel, getNilmDownloadUrl, runMiningDetection, runNilmInference, trainNilmModel } from "@/lib/api";
+import { fetchNilmDatasets, fetchNilmModel, getNilmDownloadUrl, runMiningDetection, runNilmInference, runNilmRealInference, trainNilmModel, uploadNilmDataset } from "@/lib/api";
 import { dictionaries } from "@/lib/i18n";
 import { useAppStore } from "@/lib/store";
 import type { NilmModelInfo } from "@/lib/types";
@@ -45,7 +45,31 @@ function PageHeader({ title, subtitle, action }: { title: string; subtitle: stri
 }
 
 function DatasetsView({ t, datasets }: { t: Record<string, string>; datasets: ReturnType<typeof useQuery<string[]>> }) {
-  return <><PageHeader title={t.nilmDatasetsTitle} subtitle={t.nilmDatasetsSubtitle} action={<button type="button" onClick={() => datasets.refetch()} className="inline-flex h-10 items-center gap-2 self-start rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium dark:border-slate-800 dark:bg-slate-900"><RefreshCw size={16} />{t.nilmRefresh}</button>} /><section className="grid gap-5 xl:grid-cols-[1fr_360px]"><article className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"><h2 className="font-semibold">{t.nilmAvailableDatasets}</h2>{datasets.isLoading ? <LoadingRows /> : null}{datasets.isError ? <ApiError t={t} /> : null}{datasets.data?.length === 0 ? <EmptyState title={t.nilmNoDatasets} text={t.nilmNoDatasetsHint} /> : null}<div className="mt-5 space-y-3">{datasets.data?.map((dataset) => <div key={dataset} className="flex items-center gap-3 rounded-lg border border-slate-100 p-4 dark:border-slate-800"><Database size={19} className="text-ocean" /><span className="min-w-0 flex-1 truncate font-medium">{dataset}</span><span className="text-xs text-slate-500 dark:text-slate-400">CSV</span></div>)}</div></article><InfoPanel title={t.nilmDatasetRequirements} items={[t.nilmDatasetDatetime, t.nilmDatasetPower, t.nilmDatasetAppliances, t.nilmDatasetDays]} /></section></>;
+  const [file, setFile] = useState<File | null>(null);
+  const upload = useMutation({ mutationFn: uploadNilmDataset, onSuccess: () => datasets.refetch() });
+
+  function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (file) upload.mutate(file);
+  }
+
+  return <>
+    <PageHeader title={t.nilmDatasetsTitle} subtitle={t.nilmDatasetsSubtitle} action={<button type="button" onClick={() => datasets.refetch()} className="inline-flex h-10 items-center gap-2 self-start rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium dark:border-slate-800 dark:bg-slate-900"><RefreshCw size={16} />{t.nilmRefresh}</button>} />
+    <section className="grid gap-5 xl:grid-cols-[1fr_360px]">
+      <article className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex items-center gap-2"><Upload size={20} className="text-ocean" /><h2 className="font-semibold">{t.nilmUploadDataset}</h2></div>
+        <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{t.nilmUploadDatasetHint}</p>
+        <form onSubmit={submit} className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
+          <label className="block min-w-0 flex-1 text-sm font-medium">{t.nilmUploadSelectFile}<input required type="file" accept=".csv,text/csv" onChange={(event) => setFile(event.target.files?.[0] ?? null)} className="mt-2 block w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-1.5 file:text-sm file:font-medium dark:border-slate-800 dark:bg-slate-950 dark:file:bg-slate-800" /></label>
+          <button disabled={!file || upload.isPending} className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-slate-950 px-4 text-sm font-medium text-white disabled:opacity-60 dark:bg-white dark:text-slate-950"><Upload size={16} />{upload.isPending ? t.nilmUploadRunning : t.nilmUploadDataset}</button>
+        </form>
+        {upload.data ? <p className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-200"><strong>{t.nilmUploadSuccess}:</strong> {upload.data.filename} ({upload.data.rows.toLocaleString()} x {upload.data.columns})</p> : null}
+        {upload.isError ? <p className="mt-4 text-sm text-rose-600 dark:text-rose-300">{extractError(upload.error, t)}</p> : null}
+        <div className="mt-7 border-t border-slate-100 pt-5 dark:border-slate-800"><h2 className="font-semibold">{t.nilmAvailableDatasets}</h2>{datasets.isLoading ? <LoadingRows /> : null}{datasets.isError ? <ApiError t={t} /> : null}{datasets.data?.length === 0 ? <EmptyState title={t.nilmNoDatasets} text={t.nilmNoDatasetsHint} /> : null}<div className="mt-5 space-y-3">{datasets.data?.map((dataset) => <div key={dataset} className="flex items-center gap-3 rounded-lg border border-slate-100 p-4 dark:border-slate-800"><Database size={19} className="text-ocean" /><span className="min-w-0 flex-1 truncate font-medium">{dataset}</span><span className="text-xs text-slate-500 dark:text-slate-400">CSV</span></div>)}</div></div>
+      </article>
+      <InfoPanel title={t.nilmDatasetRequirements} items={[t.nilmDatasetDatetime, t.nilmDatasetPower, t.nilmDatasetAppliances, t.nilmDatasetDays]} />
+    </section>
+  </>;
 }
 
 function TrainingView({ t, datasets }: { t: Record<string, string>; datasets: ReturnType<typeof useQuery<string[]>> }) {
@@ -84,16 +108,45 @@ function TrainingView({ t, datasets }: { t: Record<string, string>; datasets: Re
 
 function InferenceView({ t, datasets, model, modelLoading }: { t: Record<string, string>; datasets: ReturnType<typeof useQuery<string[]>>; model?: NilmModelInfo; modelLoading: boolean }) {
   const [datasetName, setDatasetName] = useState("");
+  const [realDatasetName, setRealDatasetName] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
   const [points, setPoints] = useState(1000);
   const [seed, setSeed] = useState(42);
   const mutation = useMutation({ mutationFn: runNilmInference });
+  const realMutation = useMutation({ mutationFn: runNilmRealInference });
   const activeDataset = datasetName || model?.dataset_name || datasets.data?.[0] || "";
+  const activeRealDataset = realDatasetName || datasets.data?.[0] || model?.dataset_name || "";
 
   useEffect(() => { if (model?.appliance_names && selected.length === 0) setSelected(model.appliance_names.slice(0, Math.min(3, model.appliance_names.length))); }, [model, selected.length]);
   if (modelLoading) return <PageHeader title={t.nilmInferenceTitle} subtitle={t.nilmInferenceSubtitle} />;
   if (!model) return <ModelRequired t={t} title={t.nilmInferenceTitle} subtitle={t.nilmInferenceSubtitle} />;
-  return <><PageHeader title={t.nilmInferenceTitle} subtitle={t.nilmInferenceSubtitle} /><form onSubmit={(event) => { event.preventDefault(); mutation.mutate({ dataset_name: activeDataset, appliances: selected, points, seed }); }} className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"><div className="grid gap-5 lg:grid-cols-[220px_1fr_150px_150px_auto] lg:items-end"><label className="block text-sm font-medium">{t.nilmDataset}<select value={activeDataset} onChange={(event) => setDatasetName(event.target.value)} className="mt-2 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm dark:border-slate-800 dark:bg-slate-950">{datasets.data?.map((dataset) => <option key={dataset} value={dataset}>{dataset}</option>)}</select></label><fieldset><legend className="text-sm font-medium">{t.nilmAppliances}</legend><div className="mt-2 flex flex-wrap gap-2">{model.appliance_names.map((name) => <label key={name} className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm ${selected.includes(name) ? "border-ocean bg-blue-50 dark:bg-blue-500/10" : "border-slate-200 dark:border-slate-800"}`}><input type="checkbox" checked={selected.includes(name)} onChange={() => setSelected((items) => items.includes(name) ? items.filter((item) => item !== name) : [...items, name])} />{name}</label>)}</div></fieldset><NumberControl label={t.nilmPoints} value={points} min={1} max={10000} setValue={setPoints} /><NumberControl label={t.nilmSeed} value={seed} min={0} max={2147483647} setValue={setSeed} /><button disabled={!activeDataset || selected.length === 0 || mutation.isPending} className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-slate-950 px-4 text-sm font-medium text-white disabled:opacity-60 dark:bg-white dark:text-slate-950"><Play size={16} />{mutation.isPending ? t.nilmRunning : t.nilmRunInference}</button></div>{mutation.isError ? <p className="mt-4 text-sm text-rose-600 dark:text-rose-300">{extractError(mutation.error, t)}</p> : null}</form>{mutation.data ? <section className="mt-5 space-y-5"><InferenceChart title={t.nilmInferenceChart} data={mutation.data} /><DownloadLink t={t} href={mutation.data.download_url} /></section> : null}</>;
+  return <>
+    <PageHeader title={t.nilmInferenceTitle} subtitle={t.nilmInferenceSubtitle} />
+    <section className="space-y-5">
+      <article className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <h2 className="font-semibold">{t.nilmSyntheticInference}</h2>
+        <form onSubmit={(event) => { event.preventDefault(); mutation.mutate({ dataset_name: activeDataset, appliances: selected, points, seed }); }} className="mt-5 grid gap-5 lg:grid-cols-[220px_1fr_150px_150px_auto] lg:items-end">
+          <label className="block text-sm font-medium">{t.nilmDataset}<select value={activeDataset} onChange={(event) => setDatasetName(event.target.value)} className="mt-2 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm dark:border-slate-800 dark:bg-slate-950"><option value={activeDataset}>{activeDataset}</option>{datasets.data?.filter((dataset) => dataset !== activeDataset).map((dataset) => <option key={dataset} value={dataset}>{dataset}</option>)}</select></label>
+          <fieldset><legend className="text-sm font-medium">{t.nilmAppliances}</legend><div className="mt-2 flex flex-wrap gap-2">{model.appliance_names.map((name) => <label key={name} className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm ${selected.includes(name) ? "border-ocean bg-blue-50 dark:bg-blue-500/10" : "border-slate-200 dark:border-slate-800"}`}><input type="checkbox" checked={selected.includes(name)} onChange={() => setSelected((items) => items.includes(name) ? items.filter((item) => item !== name) : [...items, name])} />{name}</label>)}</div></fieldset>
+          <NumberControl label={t.nilmPoints} value={points} min={1} max={10000} setValue={setPoints} />
+          <NumberControl label={t.nilmSeed} value={seed} min={0} max={2147483647} setValue={setSeed} />
+          <button disabled={!activeDataset || selected.length === 0 || mutation.isPending} className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-slate-950 px-4 text-sm font-medium text-white disabled:opacity-60 dark:bg-white dark:text-slate-950"><Play size={16} />{mutation.isPending ? t.nilmRunning : t.nilmRunInference}</button>
+        </form>
+        {mutation.isError ? <p className="mt-4 text-sm text-rose-600 dark:text-rose-300">{extractError(mutation.error, t)}</p> : null}
+      </article>
+      <article className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <h2 className="font-semibold">{t.nilmRealInference}</h2>
+        <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{t.nilmRealInferenceSubtitle}</p>
+        <form onSubmit={(event) => { event.preventDefault(); realMutation.mutate({ dataset_name: activeRealDataset }); }} className="mt-5 grid gap-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+          <label className="block text-sm font-medium">{t.nilmDataset}<select value={activeRealDataset} onChange={(event) => setRealDatasetName(event.target.value)} className="mt-2 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm dark:border-slate-800 dark:bg-slate-950"><option value={activeRealDataset}>{activeRealDataset}</option>{datasets.data?.filter((dataset) => dataset !== activeRealDataset).map((dataset) => <option key={dataset} value={dataset}>{dataset}</option>)}</select></label>
+          <button disabled={!activeRealDataset || realMutation.isPending} className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-slate-950 px-4 text-sm font-medium text-white disabled:opacity-60 dark:bg-white dark:text-slate-950"><Play size={16} />{realMutation.isPending ? t.nilmRunning : t.nilmRunRealInference}</button>
+        </form>
+        {realMutation.isError ? <p className="mt-4 text-sm text-rose-600 dark:text-rose-300">{extractError(realMutation.error, t)}</p> : null}
+      </article>
+    </section>
+    {mutation.data ? <section className="mt-5 space-y-5"><InferenceChart title={t.nilmInferenceChart} data={mutation.data} /><DownloadLink t={t} href={mutation.data.download_url} /></section> : null}
+    {realMutation.data ? <section className="mt-5"><InferenceChart title={t.nilmRealInferenceChart} data={realMutation.data} /></section> : null}
+  </>;
 }
 
 function ModelView({ t, model, isLoading, error }: { t: Record<string, string>; model?: NilmModelInfo; isLoading: boolean; error: boolean }) {
