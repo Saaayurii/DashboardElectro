@@ -101,6 +101,10 @@ next dev --turbo
 | `MAX_BOT_TOKEN` | empty | Secret token of the MAX chatbot |
 | `MAX_CHAT_ID` | empty | MAX group chat or channel identifier for alerts |
 | `MAX_USER_ID` | empty | MAX user identifier; used when `MAX_CHAT_ID` is empty |
+| `POSTGRES_DB` | `energy_analytics` | Database name reserved for future authentication |
+| `POSTGRES_USER` | `energy` | PostgreSQL user reserved for future authentication |
+| `POSTGRES_PASSWORD` | `energy_local_only` | PostgreSQL password for local development |
+| `POSTGRES_PORT` | `5432` | Host port for PostgreSQL |
 
 Example:
 
@@ -114,6 +118,10 @@ DEMO_AUTH_PASSWORD=demo123
 MAX_BOT_TOKEN=
 MAX_CHAT_ID=
 MAX_USER_ID=
+POSTGRES_DB=energy_analytics
+POSTGRES_USER=energy
+POSTGRES_PASSWORD=energy_local_only
+POSTGRES_PORT=5432
 ```
 
 ## Scripts
@@ -176,7 +184,7 @@ The compose file reads the same env variables:
 PORT=3000 docker compose up --build
 ```
 
-Inside Docker, the app binds to `0.0.0.0` and exposes the configured `PORT`.
+Inside Docker, the app binds to `0.0.0.0` and exposes the configured `PORT`. Compose also starts PostgreSQL 16 with a persistent `postgres_data` volume. It is prepared for future authentication only: the current app neither creates an auth schema nor reads user credentials from the database.
 
 ## App Routes
 
@@ -187,12 +195,8 @@ Inside Docker, the app binds to `0.0.0.0` and exposes the configured `PORT`.
 | `/dashboard/data` | Server-side CSV datasets |
 | `/dashboard/analysis` | NILM model training |
 | `/dashboard/decomposition` | Appliance-level inference |
-| `/dashboard/visualization` | Training and balance charts |
-| `/dashboard/day-story` | Interactive hourly load walkthrough |
 | `/dashboard/models` | Saved NILM model details |
 | `/dashboard/mining` | GPU/ASIC mining detection |
-| `/dashboard/reports` | Generated CSV export guide |
-| `/dashboard/settings` | Theme and app settings |
 
 Unauthenticated users are redirected from `/dashboard/*` to `/login`.
 
@@ -219,7 +223,7 @@ Response:
   "user": {
     "email": "demo@energy.local",
     "name": "Роман Павлович",
-    "role": "Аналитик"
+    "role": "Full-stack разработчик"
   }
 }
 ```
@@ -247,9 +251,6 @@ app/
     data/
     decomposition/
     models/
-    reports/
-    settings/
-    visualization/
   login/
 components/
   nilm-workspace.tsx

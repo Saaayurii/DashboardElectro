@@ -7,18 +7,12 @@ import {
   Activity,
   BarChart3,
   Bell,
-  ChevronLeft,
-  ChevronRight,
   Database,
-  Gauge,
   Home,
-  LineChart,
   LogOut,
   Menu,
   Moon,
   PieChart,
-  SlidersHorizontal,
-  Settings,
   ShieldAlert,
   Sun,
   X,
@@ -33,30 +27,26 @@ const nav: Array<{ key: DictionaryKey; href: string; icon: React.ElementType }> 
   { key: "dataLoad", href: "/dashboard/data", icon: Database },
   { key: "rowAnalysis", href: "/dashboard/analysis", icon: Activity },
   { key: "decomposition", href: "/dashboard/decomposition", icon: BarChart3 },
-  { key: "visualization", href: "/dashboard/visualization", icon: LineChart },
-  { key: "dayStory", href: "/dashboard/day-story", icon: SlidersHorizontal },
   { key: "models", href: "/dashboard/models", icon: PieChart },
   { key: "mining", href: "/dashboard/mining", icon: ShieldAlert },
-  { key: "reports", href: "/dashboard/reports", icon: Gauge },
-  { key: "settings", href: "/dashboard/settings", icon: Settings },
 ];
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { locale, theme, user, sidebarCollapsed, setLocale, setTheme, setUser, setSidebarCollapsed } = useAppStore();
+  const { locale, theme, user, setLocale, setTheme, setUser } = useAppStore();
   const t = dictionaries[locale];
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sidebarHovered, setSidebarHovered] = useState(false);
-  const sidebarExpanded = !sidebarCollapsed || sidebarHovered;
+  const sidebarExpanded = sidebarHovered;
 
   useEffect(() => {
     document.title = t.siteTitle;
   }, [t.siteTitle]);
 
   useEffect(() => {
-    if (user?.name === "Алексей П.") {
-      setUser({ ...user, name: "Роман Павлович" });
+    if (user && (user.name !== "Роман Павлович" || user.role !== "Full-stack разработчик")) {
+      setUser({ ...user, name: "Роман Павлович", role: "Full-stack разработчик" });
     }
   }, [setUser, user]);
 
@@ -66,24 +56,15 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     router.push("/login");
   }
 
-  function collapseMenuFromContent(event: React.MouseEvent<HTMLDivElement>) {
-    if (sidebarCollapsed || !window.matchMedia("(min-width: 1024px)").matches) return;
-
-    const target = event.target as HTMLElement;
-    if (target.closest("a, button, input, select, textarea, label, article, table, canvas, svg, h1, h2, h3, p, span, [role='dialog']")) return;
-
-    setSidebarCollapsed(true);
-  }
-
   return (
     <main className="min-h-screen bg-slate-100 text-slate-950 dark:bg-slate-950 dark:text-slate-100">
       <div
-        className="grid min-h-screen grid-cols-1 transition-[grid-template-columns] lg:grid-cols-[var(--sidebar-width)_1fr]"
+        className="grid min-h-screen grid-cols-1 transition-[grid-template-columns] duration-300 ease-out lg:grid-cols-[var(--sidebar-width)_1fr]"
         style={{ "--sidebar-width": sidebarExpanded ? "260px" : "88px" } as React.CSSProperties}
       >
         <aside
           className="hidden overflow-hidden border-r border-slate-200 bg-slate-950 text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:self-start lg:flex-col dark:border-slate-800"
-          onMouseEnter={() => sidebarCollapsed && setSidebarHovered(true)}
+          onMouseEnter={() => setSidebarHovered(true)}
           onMouseLeave={() => setSidebarHovered(false)}
         >
           <div className={`flex h-20 shrink-0 items-center ${sidebarExpanded ? "px-5" : "justify-center px-3"}`}>
@@ -91,7 +72,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/10">
                 <Zap size={20} />
               </span>
-              {sidebarExpanded ? <strong className="truncate">{t.appName}</strong> : null}
+              <strong className={`max-w-40 overflow-hidden whitespace-nowrap transition-all duration-300 ${sidebarExpanded ? "opacity-100" : "max-w-0 opacity-0"}`}>{t.appName}</strong>
             </Link>
           </div>
 
@@ -109,34 +90,14 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                   } ${sidebarExpanded ? "text-left" : "justify-center"}`}
                 >
                   <Icon size={18} className="shrink-0" />
-                  {sidebarExpanded ? <span className="truncate">{t[item.key]}</span> : null}
+                  <span className={`overflow-hidden whitespace-nowrap transition-all duration-300 ${sidebarExpanded ? "max-w-40 opacity-100" : "max-w-0 opacity-0"}`}>{t[item.key]}</span>
                 </Link>
               );
             })}
           </nav>
 
-          <div className={`shrink-0 ${sidebarExpanded ? "px-4 pb-2" : "px-3 pb-2"}`}>
-            <button
-              className={`flex h-10 w-full items-center rounded-lg text-sm text-slate-300 transition hover:bg-white/10 hover:text-white ${sidebarCollapsed ? "justify-center" : "gap-3 px-3"}`}
-              onClick={() => {
-                setSidebarCollapsed(!sidebarCollapsed);
-                setSidebarHovered(false);
-              }}
-              aria-label={sidebarCollapsed ? t.expandMenu : t.collapseMenu}
-              title={sidebarCollapsed ? t.expandMenu : t.collapseMenu}
-            >
-              {sidebarCollapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
-              {!sidebarCollapsed ? <span>{t.collapseMenu}</span> : null}
-            </button>
-          </div>
-
           <div className={`m-4 shrink-0 rounded-lg border border-white/10 ${sidebarExpanded ? "p-4" : "p-2"}`}>
-            {sidebarExpanded ? (
-              <>
-                <p className="text-sm font-medium">{user?.name ?? t.demoUser}</p>
-                <p className="text-xs text-slate-400">{user?.role ?? t.analyst}</p>
-              </>
-            ) : null}
+            <div className={`overflow-hidden whitespace-nowrap transition-all duration-300 ${sidebarExpanded ? "max-h-16 opacity-100" : "max-h-0 opacity-0"}`}><p className="text-sm font-medium">{user?.name ?? t.demoUser}</p><p className="text-xs text-slate-400">{user?.role ?? t.analyst}</p></div>
             <button
               className={`mt-3 flex items-center gap-2 rounded-lg text-sm text-slate-300 hover:text-white ${sidebarExpanded ? "" : "mx-auto h-9 w-9 justify-center"}`}
               onClick={logout}
@@ -144,7 +105,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               aria-label={t.logout}
             >
               <LogOut size={16} />
-              {sidebarExpanded ? t.logout : null}
+              <span className={`overflow-hidden whitespace-nowrap transition-all duration-300 ${sidebarExpanded ? "max-w-28 opacity-100" : "max-w-0 opacity-0"}`}>{t.logout}</span>
             </button>
           </div>
         </aside>
@@ -227,7 +188,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             </div>
           ) : null}
 
-          <div className="min-h-[calc(100vh-65px)] p-4 sm:p-6 lg:p-8" onClick={collapseMenuFromContent}>{children}</div>
+          <div className="min-h-[calc(100vh-65px)] p-4 sm:p-6 lg:p-8">{children}</div>
         </section>
       </div>
     </main>

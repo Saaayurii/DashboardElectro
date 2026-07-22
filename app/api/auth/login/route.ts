@@ -11,7 +11,7 @@ export async function POST(request: Request) {
       user: {
         email,
         name: "Роман Павлович",
-        role: "Аналитик",
+        role: "Full-stack разработчик",
       },
     });
   }

@@ -14,11 +14,9 @@ type AppState = {
   user: User | null;
   locale: Locale;
   theme: ThemeMode;
-  sidebarCollapsed: boolean;
   setUser: (user: User | null) => void;
   setLocale: (locale: Locale) => void;
   setTheme: (theme: ThemeMode) => void;
-  setSidebarCollapsed: (collapsed: boolean) => void;
 };
 
 export const useAppStore = create<AppState>()(
@@ -27,11 +25,9 @@ export const useAppStore = create<AppState>()(
       user: null,
       locale: "ru",
       theme: "light",
-      sidebarCollapsed: false,
       setUser: (user) => set({ user }),
       setLocale: (locale) => set({ locale }),
       setTheme: (theme) => set({ theme }),
-      setSidebarCollapsed: (sidebarCollapsed) => set({ sidebarCollapsed }),
     }),
     { name: "energy-analytics-state" },
   ),

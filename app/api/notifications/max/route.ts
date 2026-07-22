@@ -26,7 +26,7 @@ export async function POST(request: Request) {
       await sendMaxNotification({
         title: "ЭнергоАналитика: тестовое оповещение",
         lines: ["Интеграция с MAX подключена и готова к отправке событий."],
-        dashboardPath: "/dashboard/settings",
+        dashboardPath: "/dashboard",
       });
     } else {
       if (!Number.isFinite(event.load) || !Number.isFinite(event.residual) || !/^\d{2}:00$/.test(event.time)) {
@@ -40,7 +40,7 @@ export async function POST(request: Request) {
           `Нагрузка: ${Math.round(event.load).toLocaleString("ru-RU")} МВт`,
           `Отклонение от модели: ${event.residual > 0 ? "+" : ""}${Math.round(event.residual).toLocaleString("ru-RU")} МВт`,
         ],
-        dashboardPath: "/dashboard/day-story",
+        dashboardPath: "/dashboard/mining",
       });
     }
   } catch {
